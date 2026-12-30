@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bowline"
+version = "0.1.0"
+description = "A coding-agent harness where the model decides and the harness witnesses."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=2.25"]
+dev = ["pytest>=8", "pytest-xdist>=3", "mypy>=1.13", "ruff>=0.8"]
+
+[project.scripts]
+bowline = "bowline.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bowline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests"]
+extend-exclude = ["compare"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RET"]
+ignore = ["E501", "SIM105", "SIM108", "SIM115"]
+
+[tool.ruff.lint.isort]
+known-local-folder = ["world", "conftest", "test_files", "test_text", "emulator"]
+
+[tool.mypy]
+strict = true
+files = ["src/bowline"]
