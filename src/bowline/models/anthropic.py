@@ -52,7 +52,7 @@ class Claude:
         try:
             import anthropic
         except ImportError as err:
-            raise NotAllowed("the Anthropic SDK is not installed: pip install 'bowline[anthropic]'") from err
+            raise NotAllowed("the Anthropic SDK is not installed. In the folder of bowline: uv tool install --editable '.[anthropic]'") from err
         self._sdk = anthropic
         self.name = name
         self.spec = SPECS.get(re.sub(r"(-\d{8}|@[\w-]+|\[\w+\])$", "", name), UNKNOWN)  # gateways add a date or a region
