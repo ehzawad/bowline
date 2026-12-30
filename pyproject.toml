@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "bowline"
+name = "bowline-harness"  # "bowline" on PyPI is an unrelated project
 version = "0.1.0"
 description = "A coding-agent harness where the model decides and the harness witnesses."
 readme = "README.md"

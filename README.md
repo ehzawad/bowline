@@ -6,7 +6,7 @@ A coding agent for the terminal. It works without asking all the time, because e
 * **Nothing leaves without you.** Commands run in a sandbox: no network, no home folder, none of the keys in your environment, no changes to git. You are asked about effects that cannot be undone, and never about the text of a command.
 * **"Done" is measured.** bowline runs your project's checks itself, before the agent's first change and after its last, and tells you what that shows and what it does not.
 
-It started as a list of what goes wrong in Claude Code, taken from 2,783 of its GitHub issues: [what they say, and what is avoided, reduced or not solved here](docs/ISSUES.md). The [design](docs/DESIGN.md) says why it is built this way, and what was taken from Codex, Pi and DeepSeek Harness. The [comparison](docs/COMPARISON.md) shows the same agent, playing the same moves, in Claude Code and in bowline.
+It started as a list of what goes wrong in Claude Code, taken from 2,783 of its GitHub issues: [what they say, and what is avoided, reduced or not solved here](docs/ISSUES.md). The [design](docs/DESIGN.md) says why it is built this way, and what was taken from Codex, Pi and DeepSeek Harness. The [comparison](docs/COMPARISON.md) shows the same agent, playing the same moves, in Claude Code and in bowline. Its situations were chosen by us and are mostly ones bowline was built for, and Claude Code's auto mode could not be tested that way.
 
 **Status:** new. Tested on Linux by about 710 tests, by thousands of random histories, by killing it before every single change it makes to a file, and by reviewers who tried to break it. Claude models have played their part in it through files. It has never talked to the live API, has not been used on real work for weeks, and never ran on a Mac.
 
@@ -19,7 +19,7 @@ sudo apt install bubblewrap               # Fedora: dnf install bubblewrap
 bowline demo
 ```
 
-`bowline demo` plants six things that go wrong with agents and shows what happens. `bowline doctor` attacks the sandbox on your machine and says what works. Python 3.11 or later and git are needed; there is nothing else to install.
+`bowline demo` plants six things that go wrong with agents and shows what happens. `bowline doctor` attacks the sandbox on your machine and says what works. Python 3.11 or later and git are needed; there is nothing else to install. bowline is not on PyPI: `pip install bowline` gets you an unrelated project of the same name.
 
 ## Use it
 
