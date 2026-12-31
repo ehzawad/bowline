@@ -559,7 +559,12 @@ def test_a_fresh_context_in_a_woken_request_names_the_message_as_the_work_at_han
 def test_a_message_alone_does_not_hide_a_check_that_fails(pair: tuple[World, World]) -> None:
     a, b = pair
     opened(b, "web", [])
-    s = opened(a, "api", [call("bash", command="python3 -m pytest"), call("message", to="web", text="I will fix add() now"), say("I will do it.")])
+
+    def later(_: Any) -> Any:
+        s.baseline.poll(60)  # the check of the untouched files; a real model gives it time to finish
+        return call("message", to="web", text="I will fix add() now")
+
+    s = opened(a, "api", [later, say("I will do it.")])
     v = s.ask("fix add() and tell web")
     assert v["word"] == "elsewhere" and "It wrote to session web; `python3 -m pytest`: " in v["why"] and "1 failed" in v["why"]
 
