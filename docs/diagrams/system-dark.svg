@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 624" width="1040" height="624" font-family="Helvetica Neue, Helvetica, Arial, Liberation Sans, sans-serif" role="img" aria-labelledby="title says">
+<title id="title">bowline as a whole</title>
+<desc id="says">The model works through bowline. What it starts runs in a sandbox and writes to a private layer. bowline looks at that, keeps the old versions and carries the changes over into your project.</desc>
+<defs><marker id="agent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e59a45"/></marker><marker id="bowline" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64a8ee"/></marker><marker id="yours" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8d97a3"/></marker></defs>
+<rect width="1040" height="624" fill="#0d1117"/>
+<rect x="16" y="16" width="800" height="568" rx="10" fill="none" stroke="#8d97a3" stroke-dasharray="5 4"/>
+<text x="32" y="39" font-size="13" fill="#8d97a3" text-anchor="start" font-weight="600">Your machine</text>
+<rect x="48" y="50" width="736" height="50" rx="6" fill="#1b2027" stroke="#8d97a3" stroke-width="1.5"/>
+<text x="416" y="71" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">You</text>
+<text x="416" y="90" font-size="13" fill="#a3adb8" text-anchor="middle">at the terminal, or a script</text>
+<rect x="32" y="148" width="768" height="224" rx="10" fill="#12243b" stroke="#64a8ee" stroke-dasharray="5 4"/>
+<text x="48" y="171" font-size="13" fill="#64a8ee" text-anchor="start" font-weight="600">bowline</text>
+<rect x="48" y="184" width="528" height="56" rx="6" fill="#0d1117" stroke="#64a8ee" stroke-width="1.5"/>
+<text x="312" y="208" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">Log</text>
+<text x="312" y="227" font-size="13" fill="#a3adb8" text-anchor="middle">every event, only ever added to; request, state and report are computed from it</text>
+<rect x="632" y="184" width="152" height="168" rx="6" fill="#0d1117" stroke="#64a8ee" stroke-width="1.5"/>
+<text x="708" y="246" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">Session</text>
+<text x="708" y="265" font-size="13" fill="#a3adb8" text-anchor="middle">asks the model,</text>
+<text x="708" y="283" font-size="13" fill="#a3adb8" text-anchor="middle">carries out its calls,</text>
+<text x="708" y="301" font-size="13" fill="#a3adb8" text-anchor="middle">stops at your limits</text>
+<rect x="48" y="284" width="160" height="68" rx="6" fill="#0d1117" stroke="#64a8ee" stroke-width="1.5"/>
+<text x="128" y="314" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">Checks</text>
+<text x="128" y="333" font-size="13" fill="#a3adb8" text-anchor="middle">runs your tests itself</text>
+<rect x="240" y="284" width="336" height="68" rx="6" fill="#0d1117" stroke="#64a8ee" stroke-width="1.5"/>
+<text x="408" y="314" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">Landing</text>
+<text x="408" y="333" font-size="13" fill="#a3adb8" text-anchor="middle">looks at every change before it happens</text>
+<polyline points="672,100 672,184" fill="none" stroke="#8d97a3" stroke-width="1.75" marker-end="url(#yours)"/>
+<text x="664" y="128" font-size="13" fill="#a3adb8" text-anchor="end">request</text>
+<polyline points="712,184 712,100" fill="none" stroke="#64a8ee" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="720" y="122" font-size="13" fill="#a3adb8" text-anchor="start">questions,</text>
+<text x="720" y="138" font-size="13" fill="#a3adb8" text-anchor="start">the report</text>
+<polyline points="632,212 576,212" fill="none" stroke="#64a8ee" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="604" y="204" font-size="13" fill="#a3adb8" text-anchor="middle">events</text>
+<polyline points="128,284 128,240" fill="none" stroke="#64a8ee" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="136" y="267" font-size="13" fill="#a3adb8" text-anchor="start">results</text>
+<polyline points="408,284 408,240" fill="none" stroke="#64a8ee" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="416" y="267" font-size="13" fill="#a3adb8" text-anchor="start">the plan, before its first step</text>
+<rect x="488" y="420" width="312" height="140" rx="10" fill="#2f210f" stroke="#e59a45" stroke-dasharray="5 4"/>
+<text x="504" y="548" font-size="13" fill="#e59a45" text-anchor="start" font-weight="600">Sandbox: no keys, no home folder</text>
+<rect x="48" y="440" width="264" height="100" rx="6" fill="#1b2027" stroke="#8d97a3" stroke-width="1.5"/>
+<text x="180" y="477" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">Your project</text>
+<text x="180" y="496" font-size="13" fill="#a3adb8" text-anchor="middle">the real files,</text>
+<text x="180" y="514" font-size="13" fill="#a3adb8" text-anchor="middle">your own edits among them</text>
+<rect x="344" y="440" width="120" height="100" rx="6" fill="#0d1117" stroke="#64a8ee" stroke-width="1.5"/>
+<text x="404" y="486" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">Old versions</text>
+<text x="404" y="505" font-size="13" fill="#a3adb8" text-anchor="middle">for undo</text>
+<rect x="500" y="440" width="120" height="74" rx="6" fill="#0d1117" stroke="#e59a45" stroke-width="1.5"/>
+<text x="560" y="473" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">Private layer</text>
+<text x="560" y="492" font-size="13" fill="#a3adb8" text-anchor="middle">over the project</text>
+<rect x="676" y="440" width="112" height="74" rx="6" fill="#0d1117" stroke="#e59a45" stroke-width="1.5"/>
+<text x="732" y="473" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">Command</text>
+<text x="732" y="492" font-size="13" fill="#a3adb8" text-anchor="middle">of the agent</text>
+<polyline points="128,352 128,440" fill="none" stroke="#64a8ee" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="136" y="402" font-size="13" fill="#a3adb8" text-anchor="start">tests them</text>
+<polyline points="276,352 276,440" fill="none" stroke="#64a8ee" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="284" y="402" font-size="13" fill="#a3adb8" text-anchor="start">2. carries over</text>
+<polyline points="400,352 400,440" fill="none" stroke="#64a8ee" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="408" y="402" font-size="13" fill="#a3adb8" text-anchor="start">1. keeps the old</text>
+<polyline points="556,440 556,352" fill="none" stroke="#e59a45" stroke-width="1.75" marker-end="url(#agent)"/>
+<text x="564" y="402" font-size="13" fill="#a3adb8" text-anchor="start">what it wrote</text>
+<polyline points="736,352 736,440" fill="none" stroke="#64a8ee" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="728" y="402" font-size="13" fill="#a3adb8" text-anchor="end">starts</text>
+<polyline points="676,477 620,477" fill="none" stroke="#e59a45" stroke-width="1.75" marker-end="url(#agent)"/>
+<text x="648" y="469" font-size="13" fill="#a3adb8" text-anchor="middle">writes</text>
+<rect x="904" y="192" width="120" height="92" rx="6" fill="#0d1117" stroke="#e59a45" stroke-width="1.5"/>
+<text x="964" y="225" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">Claude</text>
+<text x="964" y="244" font-size="13" fill="#a3adb8" text-anchor="middle">decides</text>
+<text x="964" y="262" font-size="13" fill="#a3adb8" text-anchor="middle">what to do</text>
+<polyline points="784,220 904,220" fill="none" stroke="#64a8ee" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="860" y="212" font-size="13" fill="#a3adb8" text-anchor="middle">conversation</text>
+<polyline points="904,260 784,260" fill="none" stroke="#e59a45" stroke-width="1.75" marker-end="url(#agent)"/>
+<text x="860" y="252" font-size="13" fill="#a3adb8" text-anchor="middle">tool calls</text>
+<rect x="904" y="440" width="120" height="74" rx="6" fill="#1b2027" stroke="#8d97a3" stroke-width="1.5"/>
+<text x="964" y="473" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">Hosts</text>
+<text x="964" y="492" font-size="13" fill="#a3adb8" text-anchor="middle">you allowed</text>
+<polyline points="788,477 904,477" fill="none" stroke="#e59a45" stroke-width="1.75" marker-end="url(#agent)"/>
+<text x="860" y="469" font-size="13" fill="#a3adb8" text-anchor="middle">by proxy</text>
+<rect x="16" y="599" width="14" height="14" rx="3" fill="#12243b" stroke="#64a8ee" stroke-width="1.5"/>
+<text x="37" y="610" font-size="13" fill="#a3adb8" text-anchor="start">bowline</text>
+<rect x="112" y="599" width="14" height="14" rx="3" fill="#2f210f" stroke="#e59a45" stroke-width="1.5"/>
+<text x="133" y="610" font-size="13" fill="#a3adb8" text-anchor="start">the agent and what it starts</text>
+<rect x="328" y="599" width="14" height="14" rx="3" fill="#1b2027" stroke="#8d97a3" stroke-width="1.5"/>
+<text x="349" y="610" font-size="13" fill="#a3adb8" text-anchor="start">yours</text>
+</svg>

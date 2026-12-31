@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 560" width="1040" height="560" font-family="Helvetica Neue, Helvetica, Arial, Liberation Sans, sans-serif" role="img" aria-labelledby="title says">
+<title id="title">How a result is measured</title>
+<desc id="says">The checks run on your files, and again on the same files less the agent&#x27;s changes. The difference decides what the report says.</desc>
+<defs><marker id="good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56d072"/></marker><marker id="soft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a3adb8"/></marker><marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8f85"/></marker></defs>
+<rect width="1040" height="560" fill="#0d1117"/>
+<rect x="362" y="24" width="316" height="86" rx="6" fill="#0d1117" stroke="#64a8ee" stroke-width="1.5"/>
+<text x="520" y="72" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600"></text>
+<text x="520" y="50" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">1. On the files you have now</text>
+<rect x="376" y="66" width="92" height="28" rx="4" fill="#1b2027" stroke="#8d97a3"/>
+<text x="422" y="85" font-size="13" fill="#e6edf3" text-anchor="middle">your files</text>
+<rect x="474" y="66" width="92" height="28" rx="4" fill="#2f210f" stroke="#e59a45"/>
+<text x="520" y="85" font-size="13" fill="#e6edf3" text-anchor="middle">its code</text>
+<rect x="572" y="66" width="92" height="28" rx="4" fill="#2f210f" stroke="#e59a45"/>
+<text x="618" y="85" font-size="13" fill="#e6edf3" text-anchor="middle">its tests</text>
+<rect x="24" y="196" width="316" height="86" rx="6" fill="#0d1117" stroke="#64a8ee" stroke-width="1.5"/>
+<text x="182" y="244" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600"></text>
+<text x="182" y="222" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">2. Without the agent&#x27;s changes</text>
+<rect x="38" y="238" width="92" height="28" rx="4" fill="#1b2027" stroke="#8d97a3"/>
+<text x="84" y="257" font-size="13" fill="#e6edf3" text-anchor="middle">your files</text>
+<rect x="136" y="238" width="92" height="28" rx="4" fill="none" stroke="#a3adb8" stroke-dasharray="3 3"/>
+<text x="182" y="257" font-size="13" fill="#a3adb8" text-anchor="middle">taken out</text>
+<rect x="234" y="238" width="92" height="28" rx="4" fill="none" stroke="#a3adb8" stroke-dasharray="3 3"/>
+<text x="280" y="257" font-size="13" fill="#a3adb8" text-anchor="middle">taken out</text>
+<rect x="362" y="196" width="316" height="86" rx="6" fill="#0d1117" stroke="#64a8ee" stroke-width="1.5"/>
+<text x="520" y="244" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600"></text>
+<text x="520" y="222" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">2. Without its code</text>
+<rect x="376" y="238" width="92" height="28" rx="4" fill="#1b2027" stroke="#8d97a3"/>
+<text x="422" y="257" font-size="13" fill="#e6edf3" text-anchor="middle">your files</text>
+<rect x="474" y="238" width="92" height="28" rx="4" fill="none" stroke="#a3adb8" stroke-dasharray="3 3"/>
+<text x="520" y="257" font-size="13" fill="#a3adb8" text-anchor="middle">taken out</text>
+<rect x="572" y="238" width="92" height="28" rx="4" fill="#2f210f" stroke="#e59a45"/>
+<text x="618" y="257" font-size="13" fill="#e6edf3" text-anchor="middle">its tests</text>
+<rect x="700" y="196" width="316" height="86" rx="6" fill="#0d1117" stroke="#64a8ee" stroke-width="1.5"/>
+<text x="858" y="244" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600"></text>
+<text x="858" y="222" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="600">3. With the tests as they were</text>
+<rect x="714" y="238" width="92" height="28" rx="4" fill="#1b2027" stroke="#8d97a3"/>
+<text x="760" y="257" font-size="13" fill="#e6edf3" text-anchor="middle">your files</text>
+<rect x="812" y="238" width="92" height="28" rx="4" fill="#2f210f" stroke="#e59a45"/>
+<text x="858" y="257" font-size="13" fill="#e6edf3" text-anchor="middle">its code</text>
+<rect x="910" y="238" width="92" height="28" rx="4" fill="none" stroke="#a3adb8" stroke-dasharray="3 3"/>
+<text x="956" y="257" font-size="13" fill="#a3adb8" text-anchor="middle">taken out</text>
+<polyline points="362,67 182,67 182,196" fill="none" stroke="#ff8f85" stroke-width="1.75" marker-end="url(#stop)"/>
+<text x="190" y="158" font-size="13" fill="#a3adb8" text-anchor="start">fails</text>
+<polyline points="520,110 520,196" fill="none" stroke="#56d072" stroke-width="1.75" marker-end="url(#good)"/>
+<text x="528" y="158" font-size="13" fill="#a3adb8" text-anchor="start">passes</text>
+<polyline points="678,67 858,67 858,196" fill="none" stroke="#56d072" stroke-width="1.75" marker-end="url(#good)"/>
+<text x="850" y="158" font-size="13" fill="#a3adb8" text-anchor="end">passes, and it changed tests</text>
+<rect x="24" y="390" width="150" height="82" rx="6" fill="#0d1117" stroke="#ff8f85" stroke-width="2"/>
+<text x="99" y="422" font-size="13" fill="#ff8f85" text-anchor="middle" font-weight="600">CHECKS FAIL</text>
+<text x="99" y="447" font-size="13" fill="#a3adb8" text-anchor="middle">the agent broke it</text>
+<text x="99" y="464" font-size="13" fill="#a3adb8" text-anchor="middle">exit status 1</text>
+<rect x="190" y="390" width="150" height="82" rx="6" fill="#0d1117" stroke="#a3adb8" stroke-width="2"/>
+<text x="265" y="412" font-size="13" fill="#a3adb8" text-anchor="middle" font-weight="600">CHECKS FAIL, ALSO</text>
+<text x="265" y="429" font-size="13" fill="#a3adb8" text-anchor="middle" font-weight="600">WITHOUT THIS</text>
+<text x="265" y="447" font-size="13" fill="#a3adb8" text-anchor="middle">was broken before</text>
+<text x="265" y="464" font-size="13" fill="#a3adb8" text-anchor="middle">exit status 3</text>
+<rect x="362" y="390" width="150" height="82" rx="6" fill="#0d1117" stroke="#56d072" stroke-width="2"/>
+<text x="437" y="422" font-size="13" fill="#56d072" text-anchor="middle" font-weight="600">TESTED</text>
+<text x="437" y="447" font-size="13" fill="#a3adb8" text-anchor="middle">a test notices</text>
+<text x="437" y="464" font-size="13" fill="#a3adb8" text-anchor="middle">exit status 0</text>
+<rect x="528" y="390" width="150" height="82" rx="6" fill="#0d1117" stroke="#56d072" stroke-width="2"/>
+<text x="603" y="422" font-size="13" fill="#56d072" text-anchor="middle" font-weight="600">CHECKS PASS</text>
+<text x="603" y="447" font-size="13" fill="#a3adb8" text-anchor="middle">no test notices</text>
+<text x="603" y="464" font-size="13" fill="#a3adb8" text-anchor="middle">exit status 0</text>
+<rect x="748" y="390" width="220" height="82" rx="6" fill="#0d1117" stroke="#a3adb8" stroke-width="2"/>
+<text x="858" y="412" font-size="13" fill="#a3adb8" text-anchor="middle" font-weight="600">CHECKS PASS ONLY</text>
+<text x="858" y="429" font-size="13" fill="#a3adb8" text-anchor="middle" font-weight="600">WITH CHANGED TESTS</text>
+<text x="858" y="447" font-size="13" fill="#a3adb8" text-anchor="middle">look at what it did to them</text>
+<text x="858" y="464" font-size="13" fill="#a3adb8" text-anchor="middle">exit status 3</text>
+<polyline points="99,282 99,390" fill="none" stroke="#a3adb8" stroke-width="1.75" marker-end="url(#soft)"/>
+<text x="107" y="340" font-size="13" fill="#a3adb8" text-anchor="start">passes</text>
+<polyline points="265,282 265,390" fill="none" stroke="#a3adb8" stroke-width="1.75" marker-end="url(#soft)"/>
+<text x="273" y="340" font-size="13" fill="#a3adb8" text-anchor="start">fails too</text>
+<polyline points="437,282 437,390" fill="none" stroke="#a3adb8" stroke-width="1.75" marker-end="url(#soft)"/>
+<text x="445" y="340" font-size="13" fill="#a3adb8" text-anchor="start">fails</text>
+<polyline points="603,282 603,390" fill="none" stroke="#a3adb8" stroke-width="1.75" marker-end="url(#soft)"/>
+<text x="611" y="340" font-size="13" fill="#a3adb8" text-anchor="start">passes too</text>
+<polyline points="858,282 858,390" fill="none" stroke="#a3adb8" stroke-width="1.75" marker-end="url(#soft)"/>
+<text x="866" y="340" font-size="13" fill="#a3adb8" text-anchor="start">fails</text>
+<text x="24" y="506" font-size="13" fill="#a3adb8" text-anchor="start">The checks also run once before the agent&#x27;s first change, so that it knows what was broken already. The README lists the rarer results.</text>
+<rect x="24" y="531" width="14" height="14" rx="3" fill="#12243b" stroke="#64a8ee" stroke-width="1.5"/>
+<text x="45" y="542" font-size="13" fill="#a3adb8" text-anchor="start">bowline</text>
+<rect x="120" y="531" width="14" height="14" rx="3" fill="#2f210f" stroke="#e59a45" stroke-width="1.5"/>
+<text x="141" y="542" font-size="13" fill="#a3adb8" text-anchor="start">the agent and what it starts</text>
+<rect x="336" y="531" width="14" height="14" rx="3" fill="#1b2027" stroke="#8d97a3" stroke-width="1.5"/>
+<text x="357" y="542" font-size="13" fill="#a3adb8" text-anchor="start">yours</text>
+</svg>

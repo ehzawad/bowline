@@ -6,24 +6,24 @@ A bowline is the knot that holds under load and can always be untied. That is th
 
 ## One request, step by step
 
-```
-you ─────► log ─────► context ─────► model
-            ▲                          │ tool calls
-            │                          ▼
-            │        sandbox: the command works on a private layer over your project
-            │                          │ ends
-            │                          ▼
-            │        landing: read the layer ─► decide ─► keep old versions ─► carry over
-            │                          │                      │
-            ├──────── result ◄─────────┘        held: waits for your agreement
-            │
-            └── model stops ─► run the checks on the files you have now ─► compare with before ─► report
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/system-dark.svg">
+  <img src="diagrams/system.svg" alt="The model decides what to do. bowline carries it out: commands run in a sandbox and write to a private layer; bowline looks at that, keeps the old versions, carries the changes over into your project, and runs the checks itself. Every event goes into a log.">
+</picture>
 
 1. Before the agent changes anything, bowline notes every file of the project with its version.
 2. Every shell command runs in a sandbox, on an [overlay](https://docs.kernel.org/filesystems/overlayfs.html) over the project. It sees your files at their usual path. What it writes lands in a folder of its own.
 3. When it has ended, bowline reads that folder. Changes that can be taken back are carried over into the project, one file at a time, after the old version is safe. Changes to files that other programs run by themselves (`.envrc`, `.vscode/tasks.json`, git hooks and so on) wait for you.
 4. When the model says it is done, bowline runs the project's checks on the files as they are now, and again on the same files less the agent's changes. It tells you what the difference shows and what it does not.
+
+Steps 2 and 3 for one command:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/command-dark.svg">
+  <img src="diagrams/command.svg" alt="A command writes to a private layer. When it has ended, bowline looks at the result, writes a plan into the log, keeps the old versions and then changes your files. Killed before the plan, nothing has changed; killed after it, the next start finishes the plan.">
+</picture>
+
+What happens in step 4 is drawn [in the README](../README.md#what-the-result-means), and so are [the sandbox](../README.md#when-it-asks) and [messages between sessions](../README.md#sessions-that-talk-to-each-other). `python3 docs/diagrams/draw.py` makes all the drawings.
 
 Everything that happens is one line in an append-only log. The state, the next request and the report are computed from it, so resuming after a crash is not a special case.
 

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 640" width="1040" height="640" font-family="Helvetica Neue, Helvetica, Arial, Liberation Sans, sans-serif" role="img" aria-labelledby="title says">
+<title id="title">One session asks another</title>
+<desc id="says">A message goes from one session&#x27;s agent through bowline into the inbox and the log of the other session. The agent there is told who wrote and reads the text with a call. The answer comes back the same way.</desc>
+<defs><marker id="agent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a65300"/></marker><marker id="bowline" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2b6cb0"/></marker></defs>
+<rect width="1040" height="640" fill="#ffffff"/>
+<rect x="16" y="16" width="488" height="552" rx="10" fill="none" stroke="#6b7580" stroke-dasharray="5 4"/>
+<text x="32" y="39" font-size="13" fill="#6b7580" text-anchor="start" font-weight="600">Session web, in one terminal</text>
+<rect x="536" y="16" width="488" height="552" rx="10" fill="none" stroke="#6b7580" stroke-dasharray="5 4"/>
+<text x="552" y="39" font-size="13" fill="#6b7580" text-anchor="start" font-weight="600">Session api, in another one</text>
+<line x1="130" y1="90" x2="130" y2="552" stroke="#a65300" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="70" y="50" width="120" height="40" rx="6" fill="#ffffff" stroke="#a65300" stroke-width="1.5"/>
+<text x="130" y="75" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Agent</text>
+<line x1="390" y1="90" x2="390" y2="552" stroke="#2b6cb0" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="330" y="50" width="120" height="40" rx="6" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="390" y="75" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">bowline</text>
+<line x1="650" y1="90" x2="650" y2="552" stroke="#2b6cb0" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="590" y="50" width="120" height="40" rx="6" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="650" y="75" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">bowline</text>
+<line x1="910" y1="90" x2="910" y2="552" stroke="#a65300" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="850" y="50" width="120" height="40" rx="6" fill="#ffffff" stroke="#a65300" stroke-width="1.5"/>
+<text x="910" y="75" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Agent</text>
+<polyline points="130,130 387,130" fill="none" stroke="#a65300" stroke-width="1.75" marker-end="url(#agent)"/>
+<text x="260" y="122" font-size="13" fill="#57606a" text-anchor="middle">1. message to api, and wait</text>
+<rect x="282" y="146" width="216" height="46" rx="6" fill="#eaf2fb" stroke="#2b6cb0"/>
+<text x="390" y="165" font-size="13" fill="#1f2328" text-anchor="middle">Another project? You see</text>
+<text x="390" y="182" font-size="13" fill="#1f2328" text-anchor="middle">the whole text and decide</text>
+<rect x="430" y="201" width="180" height="20" fill="#ffffff"/>
+<polyline points="390,224 647,224" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="520" y="216" font-size="13" fill="#57606a" text-anchor="middle">2. a file in the inbox of api</text>
+<rect x="542" y="240" width="216" height="46" rx="6" fill="#eaf2fb" stroke="#2b6cb0"/>
+<text x="650" y="259" font-size="13" fill="#1f2328" text-anchor="middle">Into the log, then out of the</text>
+<text x="650" y="276" font-size="13" fill="#1f2328" text-anchor="middle">inbox; wakes an idle session</text>
+<polyline points="650,318 907,318" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="780" y="310" font-size="13" fill="#57606a" text-anchor="middle">3. who wrote, where the text is</text>
+<polyline points="910,358 653,358" fill="none" stroke="#a65300" stroke-width="1.75" marker-end="url(#agent)"/>
+<text x="780" y="350" font-size="13" fill="#57606a" text-anchor="middle">4. read that file</text>
+<polyline points="650,398 907,398" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="780" y="390" font-size="13" fill="#57606a" text-anchor="middle">5. the text, as a call&#x27;s result</text>
+<polyline points="910,438 653,438" fill="none" stroke="#a65300" stroke-width="1.75" marker-end="url(#agent)"/>
+<text x="780" y="430" font-size="13" fill="#57606a" text-anchor="middle">6. message to web</text>
+<rect x="430" y="455" width="180" height="20" fill="#ffffff"/>
+<polyline points="650,478 393,478" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="520" y="470" font-size="13" fill="#57606a" text-anchor="middle">7. a file in the inbox of web</text>
+<polyline points="390,518 133,518" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="260" y="510" font-size="13" fill="#57606a" text-anchor="middle">8. the answer, as the result of 1</text>
+<text x="16" y="594" font-size="13" fill="#1f2328" text-anchor="start">The text is never shown as your words, and nothing in it can allow anything.</text>
+<rect x="16" y="615" width="14" height="14" rx="3" fill="#eaf2fb" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="37" y="626" font-size="13" fill="#57606a" text-anchor="start">bowline</text>
+<rect x="112" y="615" width="14" height="14" rx="3" fill="#fdf1e3" stroke="#a65300" stroke-width="1.5"/>
+<text x="133" y="626" font-size="13" fill="#57606a" text-anchor="start">the agent and what it starts</text>
+<rect x="328" y="615" width="14" height="14" rx="3" fill="#f1f3f5" stroke="#6b7580" stroke-width="1.5"/>
+<text x="349" y="626" font-size="13" fill="#57606a" text-anchor="start">yours</text>
+</svg>

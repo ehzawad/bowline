@@ -8,6 +8,11 @@ A coding agent for the terminal. It works without asking all the time, because e
 
 It started as a list of what goes wrong in Claude Code, taken from 2,783 of its GitHub issues: [what they say, and what is avoided, reduced or not solved here](docs/ISSUES.md). The [design](docs/DESIGN.md) says why it is built this way, and what was taken from Codex, Pi and DeepSeek Harness. The [comparison](docs/COMPARISON.md) shows the same agent, playing the same moves, in Claude Code and in bowline. Its situations were chosen by us and are mostly ones bowline was built for, and Claude Code's auto mode could not be tested that way.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/system-dark.svg">
+  <img src="docs/diagrams/system.svg" alt="The model decides what to do. bowline carries it out: commands run in a sandbox and write to a private layer; bowline looks at that, keeps the old versions, carries the changes over into your project, and runs the checks itself. Every event goes into a log.">
+</picture>
+
 **Status:** new. Tested on Linux by about 770 tests, by thousands of random histories, by killing it before every single change it makes to a file, and by reviewers who tried to break it. Claude models have played their part in it through files. It has never talked to the live API, has not been used on real work for weeks, and never ran on a Mac.
 
 ## Try it without an account
@@ -54,6 +59,11 @@ bowline --name web   # in another one, in the same project or in a different one
 
 Then type in `web`: *ask api what GET /users returns now, and build the list with that.* The agent there writes to the other one. The message becomes part of the other agent's context before its next step, or wakes it up if it is idle, and the answer comes back the same way. There is no server; without a name, a session goes by the last four characters of its id. In scripts it works too: `bowline -p --name web "ask api ..."` waits for the answer.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/messages-dark.svg">
+  <img src="docs/diagrams/messages.svg" alt="The agent in session web sends a message. bowline puts it into the inbox of session api, where it goes into the log. The agent there is told who wrote, reads the text with a call, and answers the same way.">
+</picture>
+
 * An agent reads only what was written to it, not the other conversation. You see every message on the screen, and `bowline log` has them in full.
 * A message is never taken for your words. It cannot allow anything, and what it asks for goes through the same sandbox, questions and undo as everything else.
 * Between two projects you are asked first, and see the whole text. An answer to a message from there needs no question. `--talk ../api` allows it all from the start.
@@ -82,6 +92,11 @@ Then type in `web`: *ask api what GET /users returns now, and build the list wit
 
 "Without the change" is measured, not guessed: bowline runs the same checks on the files you have now, less what the agent did to them.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/measured-dark.svg">
+  <img src="docs/diagrams/measured.svg" alt="The checks run on the files you have now. If they fail, they run again without the agent's changes. If they pass, they run without its code, and with the tests as they were. The differences decide between CHECKS FAIL, TESTED, CHECKS PASS and the others.">
+</picture>
+
 Status 0 means that the agent finished and nothing bowline measured speaks against the result. For scripts that need more, `--require checked` or `--require tested` turns the weaker results into a 3.
 
 bowline looks for the usual test commands (pytest, npm test, cargo test, go test, make test). Name your own with `--check "make lint test"`, or in a `bowline.toml` in the project:
@@ -95,6 +110,13 @@ hide = [".env"]                     # neither commands nor the model get to see 
 A project file can only make things stricter. Everything else (model, effort, cost limit, hosts that need no question) is in `~/.config/bowline/config.toml` or on the command line; `bowline config` lists every setting and who set it. Instructions for the agent are read from `AGENTS.md`, or from `CLAUDE.md` where there is none.
 
 ## When it asks
+
+A command sees your project and little else. You are asked before it gets more:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/sandbox-dark.svg">
+  <img src="docs/diagrams/sandbox.svg" alt="What a command can reach. Your project, git's history and the system can be read. Your home folder, environment variables and local services stay outside. The internet is reached by proxy, for some package registries and the hosts you allow.">
+</picture>
 
 * reaching a host. PyPI, crates.io, the Go proxy, Maven Central and a few others only hand out packages, and are open. **npm is not**, because anyone can also publish there; expect one question per session, or start with `--host registry.npmjs.org`.
 * changing git state, such as a commit. Hooks and git's settings stay protected even then.

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 444" width="1040" height="444" font-family="Helvetica Neue, Helvetica, Arial, Liberation Sans, sans-serif" role="img" aria-labelledby="title says">
+<title id="title">The way of one command into your project</title>
+<desc id="says">A command writes to a private layer. When it has ended, bowline looks at what is there, writes a plan into the log, keeps the old versions and only then changes your files.</desc>
+<defs><marker id="agent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a65300"/></marker><marker id="bowline" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2b6cb0"/></marker><marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b42318"/></marker><marker id="yours" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7580"/></marker></defs>
+<rect width="1040" height="444" fill="#ffffff"/>
+<line x1="24" y1="50" x2="606" y2="50" stroke="#1a7f37" stroke-width="3"/>
+<text x="24" y="38" font-size="13" fill="#1f2328" text-anchor="start">Killed before the plan is in the log: nothing in your project has changed</text>
+<line x1="692" y1="50" x2="1016" y2="50" stroke="#2b6cb0" stroke-width="3"/>
+<text x="692" y="38" font-size="13" fill="#1f2328" text-anchor="start">Killed after that: the next start finishes the plan</text>
+<rect x="24" y="84" width="150" height="92" rx="6" fill="#ffffff" stroke="#a65300" stroke-width="1.5"/>
+<text x="99" y="117" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Command</text>
+<text x="99" y="136" font-size="13" fill="#57606a" text-anchor="middle">sees your files at</text>
+<text x="99" y="154" font-size="13" fill="#57606a" text-anchor="middle">their usual path</text>
+<rect x="232" y="84" width="150" height="92" rx="6" fill="#ffffff" stroke="#a65300" stroke-width="1.5"/>
+<text x="307" y="117" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Private layer</text>
+<text x="307" y="136" font-size="13" fill="#57606a" text-anchor="middle">all it writes</text>
+<text x="307" y="154" font-size="13" fill="#57606a" text-anchor="middle">lands here</text>
+<rect x="440" y="84" width="150" height="92" rx="6" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="515" y="117" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">bowline looks</text>
+<text x="515" y="136" font-size="13" fill="#57606a" text-anchor="middle">once the command</text>
+<text x="515" y="154" font-size="13" fill="#57606a" text-anchor="middle">has ended</text>
+<rect x="692" y="84" width="324" height="92" rx="6" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="854" y="126" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Plan in the log</text>
+<text x="854" y="145" font-size="13" fill="#57606a" text-anchor="middle">every step, before the first is taken</text>
+<polyline points="174,130 232,130" fill="none" stroke="#a65300" stroke-width="1.75" marker-end="url(#agent)"/>
+<text x="203" y="122" font-size="13" fill="#57606a" text-anchor="middle">writes</text>
+<polyline points="382,130 440,130" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<polyline points="590,116 692,116" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="640" y="108" font-size="13" fill="#57606a" text-anchor="middle">can be undone</text>
+<rect x="232" y="276" width="150" height="80" rx="6" fill="#ffffff" stroke="#a65300" stroke-width="1.5"/>
+<text x="307" y="303" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Thrown away</text>
+<text x="307" y="322" font-size="13" fill="#57606a" text-anchor="middle">nothing has</text>
+<text x="307" y="340" font-size="13" fill="#57606a" text-anchor="middle">happened</text>
+<polyline points="307,176 307,276" fill="none" stroke="#b42318" stroke-width="1.75" marker-end="url(#stop)"/>
+<text x="299" y="230" font-size="13" fill="#57606a" text-anchor="end">interrupted</text>
+<rect x="440" y="276" width="150" height="80" rx="6" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="515" y="303" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Held</text>
+<text x="515" y="322" font-size="13" fill="#57606a" text-anchor="middle">until you say yes;</text>
+<text x="515" y="340" font-size="13" fill="#57606a" text-anchor="middle">you see the content</text>
+<polyline points="515,176 515,276" fill="none" stroke="#b42318" stroke-width="1.75" marker-end="url(#stop)"/>
+<text x="507" y="222" font-size="13" fill="#57606a" text-anchor="end">others run it:</text>
+<text x="507" y="238" font-size="13" fill="#57606a" text-anchor="end">.envrc, .husky</text>
+<polyline points="590,316 644,316 644,156 692,156" fill="none" stroke="#6b7580" stroke-width="1.75" marker-end="url(#yours)"/>
+<text x="652" y="240" font-size="13" fill="#57606a" text-anchor="start">yes</text>
+<rect x="692" y="276" width="130" height="80" rx="6" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="757" y="303" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Old versions</text>
+<text x="757" y="322" font-size="13" fill="#57606a" text-anchor="middle">outside</text>
+<text x="757" y="340" font-size="13" fill="#57606a" text-anchor="middle">the project</text>
+<rect x="886" y="276" width="130" height="80" rx="6" fill="#f1f3f5" stroke="#6b7580" stroke-width="1.5"/>
+<text x="951" y="303" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Your project</text>
+<text x="951" y="322" font-size="13" fill="#57606a" text-anchor="middle">changed file</text>
+<text x="951" y="340" font-size="13" fill="#57606a" text-anchor="middle">by file</text>
+<polyline points="757,176 757,276" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="765" y="230" font-size="13" fill="#57606a" text-anchor="start">1. keep the old</text>
+<polyline points="951,176 951,276" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="959" y="230" font-size="13" fill="#57606a" text-anchor="start">2. write</text>
+<polyline points="822,316 886,316" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="853" y="308" font-size="13" fill="#57606a" text-anchor="middle">undo</text>
+<text x="1016" y="384" font-size="13" fill="#57606a" text-anchor="end">You changed the same file meanwhile? Merged if possible, otherwise yours stays and the other is kept.</text>
+<text x="1016" y="426" font-size="13" fill="#57606a" text-anchor="end">In the background, for a server, or without layers, a command works on your files directly.</text>
+<rect x="24" y="415" width="14" height="14" rx="3" fill="#eaf2fb" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="45" y="426" font-size="13" fill="#57606a" text-anchor="start">bowline</text>
+<rect x="120" y="415" width="14" height="14" rx="3" fill="#fdf1e3" stroke="#a65300" stroke-width="1.5"/>
+<text x="141" y="426" font-size="13" fill="#57606a" text-anchor="start">the agent and what it starts</text>
+<rect x="336" y="415" width="14" height="14" rx="3" fill="#f1f3f5" stroke="#6b7580" stroke-width="1.5"/>
+<text x="357" y="426" font-size="13" fill="#57606a" text-anchor="start">yours</text>
+</svg>

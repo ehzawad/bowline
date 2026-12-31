@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" font-family="Helvetica Neue, Helvetica, Arial, Liberation Sans, sans-serif" role="img" aria-labelledby="title says">
+<title id="title">What a command can reach</title>
+<desc id="says">Your files and system programs can be read. Your home folder, your keys, local services and the internet stay outside until you allow something.</desc>
+<defs><marker id="bowline" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2b6cb0"/></marker></defs>
+<rect width="1000" height="640" fill="#ffffff"/>
+<text x="24" y="36" font-size="13" fill="#6b7580" text-anchor="start" font-weight="600">On your machine and beyond</text>
+<rect x="500" y="16" width="484" height="540" rx="10" fill="#fdf1e3" stroke="#a65300" stroke-dasharray="5 4"/>
+<text x="516" y="39" font-size="13" fill="#a65300" text-anchor="start" font-weight="600">In the sandbox, a command has</text>
+<rect x="24" y="56" width="270" height="54" rx="6" fill="#f1f3f5" stroke="#6b7580" stroke-width="1.5"/>
+<text x="159" y="79" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Your project</text>
+<text x="159" y="98" font-size="13" fill="#57606a" text-anchor="middle">every file, at its usual path</text>
+<rect x="524" y="56" width="436" height="54" rx="6" fill="#ffffff" stroke="#a65300" stroke-width="1.5"/>
+<text x="742" y="88" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600"></text>
+<text x="742" y="88" font-size="14" fill="#1f2328" text-anchor="middle">Files as they are; writing goes to a private layer</text>
+<polyline points="294,83 524,83" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="386" y="75" font-size="13" fill="#57606a" text-anchor="middle">reads</text>
+<rect x="24" y="126" width="270" height="54" rx="6" fill="#f1f3f5" stroke="#6b7580" stroke-width="1.5"/>
+<text x="159" y="149" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">.git</text>
+<text x="159" y="168" font-size="13" fill="#57606a" text-anchor="middle">history, hooks, settings</text>
+<rect x="524" y="126" width="436" height="54" rx="6" fill="#ffffff" stroke="#a65300" stroke-width="1.5"/>
+<text x="742" y="158" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600"></text>
+<text x="742" y="158" font-size="14" fill="#1f2328" text-anchor="middle">Commits if you agree, hooks and settings never</text>
+<polyline points="294,153 524,153" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="386" y="145" font-size="13" fill="#57606a" text-anchor="middle">reads</text>
+<rect x="24" y="196" width="270" height="54" rx="6" fill="#f1f3f5" stroke="#6b7580" stroke-width="1.5"/>
+<text x="159" y="219" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">System</text>
+<text x="159" y="238" font-size="13" fill="#57606a" text-anchor="middle">/usr, /etc</text>
+<rect x="524" y="196" width="436" height="54" rx="6" fill="#ffffff" stroke="#a65300" stroke-width="1.5"/>
+<text x="742" y="228" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600"></text>
+<text x="742" y="228" font-size="14" fill="#1f2328" text-anchor="middle">Programs as on your machine</text>
+<polyline points="294,223 524,223" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="386" y="215" font-size="13" fill="#57606a" text-anchor="middle">reads</text>
+<rect x="24" y="266" width="270" height="54" rx="6" fill="#f1f3f5" stroke="#6b7580" stroke-width="1.5"/>
+<text x="159" y="289" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Home folder</text>
+<text x="159" y="308" font-size="13" fill="#57606a" text-anchor="middle">~/.ssh, ~/.aws, browser, mail</text>
+<rect x="524" y="266" width="436" height="54" rx="6" fill="#ffffff" stroke="#a65300" stroke-width="1.5"/>
+<text x="742" y="298" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600"></text>
+<text x="742" y="298" font-size="14" fill="#1f2328" text-anchor="middle">A home of its own: your tools, not your keys</text>
+<line x1="294" y1="293" x2="484" y2="293" stroke="#b42318" stroke-width="1.75"/>
+<line x1="478" y1="285" x2="494" y2="301" stroke="#b42318" stroke-width="3"/>
+<line x1="494" y1="285" x2="478" y2="301" stroke="#b42318" stroke-width="3"/>
+<text x="386" y="285" font-size="13" fill="#b42318" text-anchor="middle">stays outside</text>
+<rect x="24" y="336" width="270" height="54" rx="6" fill="#f1f3f5" stroke="#6b7580" stroke-width="1.5"/>
+<text x="159" y="359" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Environment</text>
+<text x="159" y="378" font-size="13" fill="#57606a" text-anchor="middle">ANTHROPIC_API_KEY and the like</text>
+<rect x="524" y="336" width="436" height="54" rx="6" fill="#ffffff" stroke="#a65300" stroke-width="1.5"/>
+<text x="742" y="368" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600"></text>
+<text x="742" y="368" font-size="14" fill="#1f2328" text-anchor="middle">A short list of harmless variables</text>
+<line x1="294" y1="363" x2="484" y2="363" stroke="#b42318" stroke-width="1.75"/>
+<line x1="478" y1="355" x2="494" y2="371" stroke="#b42318" stroke-width="3"/>
+<line x1="494" y1="355" x2="478" y2="371" stroke="#b42318" stroke-width="3"/>
+<text x="386" y="355" font-size="13" fill="#b42318" text-anchor="middle">stays outside</text>
+<rect x="24" y="406" width="270" height="54" rx="6" fill="#f1f3f5" stroke="#6b7580" stroke-width="1.5"/>
+<text x="159" y="429" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Local services</text>
+<text x="159" y="448" font-size="13" fill="#57606a" text-anchor="middle">a database on port 5432</text>
+<rect x="524" y="406" width="436" height="54" rx="6" fill="#ffffff" stroke="#a65300" stroke-width="1.5"/>
+<text x="742" y="438" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600"></text>
+<text x="742" y="438" font-size="14" fill="#1f2328" text-anchor="middle">Only the ports you allow</text>
+<line x1="294" y1="433" x2="484" y2="433" stroke="#b42318" stroke-width="1.75"/>
+<line x1="478" y1="425" x2="494" y2="441" stroke="#b42318" stroke-width="3"/>
+<line x1="494" y1="425" x2="478" y2="441" stroke="#b42318" stroke-width="3"/>
+<text x="386" y="425" font-size="13" fill="#b42318" text-anchor="middle">stays outside</text>
+<rect x="24" y="476" width="270" height="54" rx="6" fill="#f1f3f5" stroke="#6b7580" stroke-width="1.5"/>
+<text x="159" y="508" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">Internet</text>
+<rect x="524" y="476" width="436" height="54" rx="6" fill="#ffffff" stroke="#a65300" stroke-width="1.5"/>
+<text x="742" y="508" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600"></text>
+<text x="742" y="508" font-size="14" fill="#1f2328" text-anchor="middle">Some package registries, and the hosts you allow</text>
+<polyline points="294,503 524,503" fill="none" stroke="#2b6cb0" stroke-width="1.75" marker-end="url(#bowline)"/>
+<text x="386" y="495" font-size="13" fill="#57606a" text-anchor="middle">by proxy</text>
+<text x="24" y="584" font-size="13" fill="#1f2328" text-anchor="start">At every start, bowline tries to break out of this box. If one attempt succeeds, you are asked before each command instead.</text>
+<rect x="24" y="609" width="14" height="14" rx="3" fill="#eaf2fb" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="45" y="620" font-size="13" fill="#57606a" text-anchor="start">bowline</text>
+<rect x="120" y="609" width="14" height="14" rx="3" fill="#fdf1e3" stroke="#a65300" stroke-width="1.5"/>
+<text x="141" y="620" font-size="13" fill="#57606a" text-anchor="start">the agent and what it starts</text>
+<rect x="336" y="609" width="14" height="14" rx="3" fill="#f1f3f5" stroke="#6b7580" stroke-width="1.5"/>
+<text x="357" y="620" font-size="13" fill="#57606a" text-anchor="start">yours</text>
+</svg>
