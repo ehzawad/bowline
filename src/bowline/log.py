@@ -29,7 +29,7 @@ from typing import Any, Literal
 
 from .disk import write_durably
 
-Origin = Literal["human", "model", "harness", "tool"]
+Origin = Literal["human", "model", "harness", "tool", "peer"]  # "peer": the agent of another session
 
 
 class SessionBusy(Exception):
@@ -114,12 +114,17 @@ class Log:
     def _open_for_writing(self) -> None:
         self.dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         self._lock = open(self.dir / "lock", "a+")
-        try:
-            fcntl.flock(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            self._lock.close()
-            self._lock = None
-            raise SessionBusy(f"session {self.dir.name} is open in another process. Close it there, or type /undo, /accept or your message there") from None
+        for left in range(5, -1, -1):  # another session may be looking whether this one is open, which takes no time
+            try:
+                fcntl.flock(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if left:
+                    time.sleep(0.02)
+                    continue
+                self._lock.close()
+                self._lock = None
+                raise SessionBusy(f"session {self.dir.name} is open in another process. Close it there, or type /undo, /accept or your message there") from None
         for _ in self.events():
             pass
         self._fd = os.open(self.path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)

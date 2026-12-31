@@ -48,6 +48,8 @@ class Config:
     protect: tuple[str, ...] = ()  # paths in the project that commands may not write
     hide: tuple[str, ...] = ()  # paths in the project whose content neither commands nor the model get to see
     ports: tuple[str, ...] = ()  # services on this machine that commands may reach without asking, such as 5432
+    talk: tuple[str, ...] = ()  # folders of other projects whose sessions the agent may write to without asking
+    wake: bool = True  # an idle session starts working when a message from another session arrives
     sandbox: str = "auto"  # "none" says that this whole machine is disposable: commands run without a sandbox and without questions
     max_file_mb: int = 50  # larger files are not covered by undo
     sources: Mapping[str, str] = field(default_factory=dict, compare=False)
@@ -105,7 +107,7 @@ def _merge(config: Config, values: Mapping[str, Any], source: str) -> Config:
                 value = [value]
             if not isinstance(value, list | tuple) or not all(isinstance(v, str) for v in value):
                 raise ConfigError(f"{source}: {key} must be a list of strings.")
-            value = tuple(dict.fromkeys((*getattr(config, key), *value))) if key in ("hosts", "protect", "hide", "readable", "env", "ports") else tuple(value)
+            value = tuple(dict.fromkeys((*getattr(config, key), *value))) if key in ("hosts", "protect", "hide", "readable", "env", "ports", "talk") else tuple(value)
         elif want is float and isinstance(value, int) and not isinstance(value, bool):
             value = float(value)
         elif type(value) is not want:

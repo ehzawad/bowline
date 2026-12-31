@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import os
 import secrets
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -50,6 +51,17 @@ def git_env(store: Path | None) -> dict[str, str]:
 
 
 class Store:
+    def adopt(self, other: Path) -> None:
+        """Take in everything another store has: the project is somewhere else now. Objects never change, so links will do."""
+        for f in (other / "objects").glob("*/*"):
+            here = self.path / f.relative_to(other)
+            if not here.exists():
+                here.parent.mkdir(exist_ok=True)
+                try:
+                    os.link(f, here)
+                except OSError:
+                    shutil.copy2(f, here)
+
     def __init__(self, path: Path) -> None:
         self.path = path
         self._cat: subprocess.Popen[bytes] | None = None

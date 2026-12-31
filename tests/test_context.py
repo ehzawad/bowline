@@ -114,9 +114,12 @@ def test_any_interleaving_of_events_makes_a_request_the_provider_accepts(tmp_pat
             h("tool", "call.finished", id=c["id"], ok=rng.random() < 0.8, shown=[{"type": "text", "text": "r"}])
             if rng.random() < 0.3:
                 h("harness", "harness.noted", text="fact")
+            if rng.random() < 0.2:
+                h("peer", "message.arrived", note=rng.choice(["", "A message has arrived"]), text="NEVER SHOWN HERE")
         if not calls:
             h(*(("human", "human.said") if rng.random() < 0.5 else ("harness", "harness.noted")), text="next")
     validate(request(h.c))
+    assert "NEVER SHOWN HERE" not in str(h.c.messages())
     rebuilt = Context()
     for e in h.log.events():
         rebuilt.apply(e)

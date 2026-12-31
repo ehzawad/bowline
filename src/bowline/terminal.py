@@ -27,7 +27,7 @@ from .tools import one_line, printable
 
 STYLES = {"good": "1;32", "bad": "1;31", "warn": "1;33", "dim": "2", "bold": "1", "added": "32", "removed": "31"}
 ONCE_ONLY = ("unconfined", "lose", "limit")
-LASTING = ("host", "port", "git")  # what can be allowed for a project once and for all
+LASTING = ("host", "port", "git", "talk")  # what can be allowed for a project once and for all
 
 
 class Terminal:
@@ -252,6 +252,8 @@ class Terminal:
         elif e.kind == "model.replied":
             with self._lock:
                 self._finish()
+        if e.kind == "human.said" and e["how"] == "from another terminal":
+            self.line(f"> {printable(e['text'])}" + self.paint("  (from another terminal)", "dim"))
         if e.kind in ("human.said", "verdict") or (e.kind in ("need.asked", "question.asked", "need.answered", "question.answered") and self.attended):
             return  # shown where they are typed, or in the report
         if text := report.row(e):
@@ -299,9 +301,12 @@ class Terminal:
             ask.append(f"  for:      {one_line(title, 1000)}")
         ask.append(f"  consider: {one_line(need.why, 400)}")
         shown = need.show.split("\n") if need.show else []
-        ask += [self.paint(f"  | {one_line(text, 400)}", "dim") for text in shown[:100]]
-        if len(shown) > 100:
-            ask.append(self.paint(f"  | {len(shown) - 100} more lines are not shown. To see all of it, answer n and type /held", "warn"))
+        if need.kind == "talk":  # it is nowhere else to be seen
+            ask += [self.paint(f"  | {text}", "dim") for text in shown]
+        else:
+            ask += [self.paint(f"  | {one_line(text, 400)}", "dim") for text in shown[:100]]
+            if len(shown) > 100 or any(len(text) > 400 for text in shown):
+                ask.append(self.paint("  | This is not all of it. To see the rest, answer n and type /held", "warn"))
         session, always = need.kind not in ONCE_ONLY, need.kind in LASTING
         ask.append(self.paint("  y = yes, this once" + ("   s = yes, for this session" if session else "") + ("   p = yes, always in this project" if always else "") + "   n = no (you can add why)", "dim"))
         while (answer := self._answer(*ask)) is not None:

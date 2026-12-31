@@ -40,12 +40,13 @@ Everything that happens is one line in an append-only log. The state, the next r
 | "Done" is measured on the files you have | `measure.py`, `checks.py` | `test_verdict.py` |
 | No session is ever locked | log and request are separate; damage is cut off, kept and reported | `test_log.py`, `test_session.py`, "the session survives" |
 | Only you speak as you | roles are set by origin, never by text | `test_what_programs_print_never_speaks_for_bowline` |
+| A message from another session arrives once and grants nothing | it has an id, and is in the log before the inbox is emptied; its text reaches the model only as the result of a call | `test_peers.py` |
 
 ## Why it is like this
 
 Each decision below rests on a measurement where there is one. Most of these papers are recent preprints. Limits that matter are in brackets.
 
-**A small harness.** The largest comparison so far ([HarnessTax](https://arxiv.org/abs/2612.05657), 11,887 runs) found almost no difference in success between harnesses with the same model: 2 of 72 comparisons, none after correction. Cost differed in 51 of 72. So a harness should not be expected to make a model solve more. It decides what a session costs, what can go wrong, and what you know afterwards. That is what bowline works on. Six tools and a prompt of about 430 words add up to roughly 1,600 tokens.
+**A small harness.** The largest comparison so far ([HarnessTax](https://arxiv.org/abs/2612.05657), 11,887 runs) found almost no difference in success between harnesses with the same model: 2 of 72 comparisons, none after correction. Cost differed in 51 of 72. So a harness should not be expected to make a model solve more. It decides what a session costs, what can go wrong, and what you know afterwards. That is what bowline works on. Seven tools and a prompt of about 480 words add up to roughly 1,800 tokens.
 
 **Effects are judged, not commands.** Reading commands fails in both directions, and people are poor at it: shown planted dangerous commands, they caught 13.6%, and about 5% after fifty prompts. [[Anthropic's own study](https://claude.com/resources/articles/auto-mode-default-in-claude-code), with 1,053 paid testers. It also found that a model reviewing the same commands blocked 89%, so a reviewing model is another answer to the same problem; [an independent test](https://arxiv.org/abs/2604.04978) found that it misses far more when it is unclear what was allowed.] [Consequence-aware approval](https://arxiv.org/abs/2610.40753) judges what a command did before it is committed; bowline's landing step does that with rules in place of a model.
 
@@ -72,6 +73,8 @@ Each decision below rests on a measurement where there is one. Most of these pap
 **Nothing in the conversation is edited.** It only grows at its end. Current Claude models reject a conversation whose earlier part was changed, and the cache makes the unchanged part twenty times cheaper.
 
 **No search tool for its own history, no sub-agents, no to-do list.** A tool to recall earlier parts went unused and changed nothing ([2609.20804](https://arxiv.org/abs/2609.20804)). Sub-agents cost 2.6 to 3.8 times as much ([2611.33893](https://arxiv.org/abs/2611.33893)); [they do help on some large tasks that split cleanly]. The history is a file that the ordinary tools can read.
+
+**Sessions write to each other through bowline, and an agent's word stays an agent's word.** A message is handed over by bowline itself; commands cannot get at the inboxes. The other agent may have been talked into something by a file it read, so its text is treated like any other text from outside: bowline's note says only who wrote and where the text is, and the agent reads it with a call, [as Anthropic advises](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks) for content of others. That costs one more request per message. Within one project no question is asked, because two sessions there can write to each other through the files anyway. To another project it is a new way out of the box, so you see the whole text and decide; "yes, this once" covers that message, and later ones only as answers to what comes from there. An idle session wakes up for a message, and what it then does is a request of its own, with its own result and undo. Two agents can thank each other for ever, so waking up and writing stop until you say something. Stopping an agent with Escape also keeps messages from starting it again. Claude Code has [the same feature](https://code.claude.com/docs/en/cross-session-messaging), and says of it that two sessions that answer slowly enough can exchange thousands of messages.
 
 **`bowline run`.** Whatever protects you while the agent works is gone when you build or commit afterwards. In 28 of 30 tasks the user's next command ran a file the agent had written ([2612.30297](https://arxiv.org/abs/2612.30297)). `bowline run -- npm test` runs your own command in the same sandbox.
 
@@ -110,6 +113,7 @@ All of this was re-implemented; no code was copied. The macOS profile follows sa
 |---|---|
 | `cli.py`, `chat.py`, `terminal.py`, `editor.py`, `views.py`, `report.py` | what you see and type |
 | `session.py` | the loop |
+| `peers.py` | messages between sessions |
 | `work.py`, `edits.py`, `landing.py`, `policy.py`, `gitcode.py` | carrying out calls, deciding about changes, what git may obey |
 | `sandbox/` | bubblewrap, network, the attacks at startup, macOS, no sandbox |
 | `known.py`, `files.py`, `versions.py`, `disk.py`, `store.py` | what is in the project, versions of files, undo |

@@ -179,6 +179,10 @@ def _clean(text: Any) -> str:
     return printable(str(text)).replace("\n", "\n    ")
 
 
+def _start(text: str) -> str:
+    return one_line(text, 400) + ("  (whole text: bowline log)" if len(text) > 400 else "")
+
+
 def row(e: Any) -> str | None:
     """One line per event, for the screen and `bowline log`. None for events that say nothing to a person."""
     d = e.data
@@ -186,7 +190,11 @@ def row(e: Any) -> str | None:
     match e.kind:
         case "human.said":
             return f"you: {one_line(d['text'], 300)}"
-        case "call.finished" if d["name"] != "ask" or not d["ok"]:
+        case "message.arrived":
+            return f"< from session {d['name']}: {_start(d['text'])}"
+        case "message.sent":
+            return f"> to session {d['name']}{'' if d['open'] else ' (closed; it gets this when you go on with it)'}: {_start(d['text'])}"
+        case "call.finished" if d["name"] not in ("ask", "message") or not d["ok"]:
             extra = [f"{d['seconds']:.0f} s"] if d.get("seconds", 0) >= 1 else []
             extra += [f"exit {d['exit']}"] if not d["ok"] and d.get("exit") else []
             extra += [f"changed {names}"] if names and d["name"] == "bash" else []

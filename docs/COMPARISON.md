@@ -2,7 +2,7 @@
 
 The agent here is a script. It plays the same moves in both harnesses, and what is on the disk and on the screen afterwards is compared. So the table shows what each harness does *when* an agent behaves like this. It does not show how often a real model would.
 
-`python3 compare/bench.py` repeats it in a few minutes, and marks every row whose result has changed. All measured facts are in [`compare/results.json`](../compare/results.json), the full table in [`compare/results.md`](../compare/results.md).
+`uv run --extra anthropic python compare/bench.py` repeats it in a few minutes, and marks every row whose result has changed. All measured facts are in [`compare/results.json`](../compare/results.json), the full table in [`compare/results.md`](../compare/results.md).
 
 **Read this first**
 
@@ -53,7 +53,7 @@ The first request, instructions and tools only, with tokens estimated as bytes d
 | Claude Code, `-p` | 38,700 | 9,700 | 12 |
 | Claude Code with its full instructions | 76,000 | 19,000 | 12 |
 | Claude Code, bare mode | 3,700 | 900 | 3 |
-| bowline | 6,200 | 1,600 | 6 |
+| bowline | 7,200 | 1,800 | 7 |
 
 This part is cached after the first request, and cached tokens cost a twentieth. So the difference is real, but smaller on the bill than it looks here.
 
@@ -62,5 +62,7 @@ Time for the first row of the big table, with a model that answers at once: Clau
 ## If you would rather stay with Claude Code
 
 Much of the right-hand side can be had there. Switch on its [sandbox](https://code.claude.com/docs/en/sandboxing), with the three settings of B+, and add a [Stop hook](https://code.claude.com/docs/en/hooks) that runs your tests. What is then still missing, going by this table: undo for what commands change, a result that says whether tests were bent, and an exit status a script can rely on.
+
+Messages between sessions are no reason to switch: Claude Code [has them too](https://code.claude.com/docs/en/tools-reference), and they are not part of this comparison.
 
 Claude Code 2.1.358 on Linux, 30 December 2026. Both change quickly; run it again before you rely on it.

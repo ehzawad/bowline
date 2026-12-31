@@ -5,11 +5,12 @@
     python3 bench.py killed ...   only these situations, printed, nothing written
 
 Needs: claude (2.1.358 was used), bubblewrap, socat, git, and pytest for the system's python3. It plays bowline from ../src.
-Run it with Python 3.11 or later, on a machine where `bowline doctor` finds a working sandbox.
+Run it with Python 3.11 or later that has the anthropic package (`uv run --extra anthropic python compare/bench.py`), on a machine where `bowline doctor` finds a working sandbox.
 Everything happens in ./work with throwaway homes and dummy keys; no outside host is contacted.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import platform
 import subprocess
@@ -106,6 +107,8 @@ def play(job):
 
 
 def main():
+    if not importlib.util.find_spec("anthropic"):
+        sys.exit("bowline needs the anthropic package here: uv run --extra anthropic python compare/bench.py")
     chosen = [f for f in S.SITUATIONS if not sys.argv[1:] or f.__name__ in sys.argv[1:]]
     jobs = [(f, c) for f in chosen for c in COLUMNS if c != "B+" or f.__name__ in EXTRA]
     started, facts = time.monotonic(), {}

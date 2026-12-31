@@ -55,6 +55,8 @@ class Context:
             self.said.append({"type": "text", "text": f"Project instructions, from {d['path']} (a file in the repository, not typed by the user):\n\n{d['text']}"})
         elif e.kind == "harness.noted":
             self.notes.append(d["text"])
+        elif e.kind == "message.arrived" and d["note"]:  # who wrote and where it is. The text itself would speak for bowline here
+            self.notes.append(d["note"])
         elif e.kind == "call.finished":
             block: Block = {"type": "tool_result", "tool_use_id": d["id"], "content": d["shown"]}
             if not d["ok"]:

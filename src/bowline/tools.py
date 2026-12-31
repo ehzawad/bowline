@@ -1,4 +1,4 @@
-"""The six tools the model has, and the checks on what it passes them.
+"""The seven tools the model has, and the checks on what it passes them.
 
 Few on purpose. Every definition is paid for on every request, and what a shell can do needs no second way to do it. The
 flags on `bash` are requests, not promises: what a call marked `readonly` writes is thrown away, and one that lists a host
@@ -63,7 +63,15 @@ ASK = {
         "question": {"type": "string", "description": "Must make sense on its own. If you are blocked, say by what and what you tried."},
         "options": {"type": "array", "items": {"type": "string"}}, "default": {"type": "string"}}},
 }
-ALL = [ASK, BASH, EDIT, PROCESS, READ, WRITE]  # sorted by name, so the request bytes never depend on code order
+MESSAGE = {
+    "name": "message",
+    "description": "Pass a message to the agent of another bowline session of this user, as context for its work. It sees this text and nothing else of your conversation, so it must make "
+                   "sense on its own. Use it when the user wants that, or when the other session would otherwise go wrong. Without `to` you get the list of sessions, or, with `wait`, the next message from any of them.",
+    "input_schema": {"type": "object", "properties": {
+        "to": {"type": "string", "description": "Name or id of the session."}, "text": {"type": "string"},
+        "wait": {"type": "integer", "description": "Seconds to wait for a message back, up to 600, if you cannot go on without it. One that comes later is announced to you."}}},
+}
+ALL = [ASK, BASH, EDIT, MESSAGE, PROCESS, READ, WRITE]  # sorted by name, so the request bytes never depend on code order
 SCHEMAS: dict[str, dict[str, Any]] = {t["name"]: t["input_schema"] for t in ALL}  # type: ignore[misc]
 
 KINDS = {"string": str, "integer": int, "boolean": bool, "array": list, "object": dict}
@@ -108,6 +116,8 @@ def title(name: str, args: dict[str, Any]) -> str:
         return one_line(f"{args.get('action', '?')} {args.get('id', '?')}")
     if name == "ask":
         return one_line(f"ask: {args.get('question', '')}")
+    if name == "message":
+        return one_line(f"message to {args['to']}: {args.get('text', '')}" if args.get("to") else "wait for a message" if args.get("wait") else "list the other sessions")
     return one_line(f"{name} {args.get('path', '')}")
 
 

@@ -21,7 +21,7 @@ import json
 from typing import TYPE_CHECKING, Any
 
 from . import prompt
-from .context import FROM_HARNESS, text_of
+from .context import FROM_HARNESS, NO_USER_MESSAGE, text_of
 from .models import Cancelled, Message, NotAllowed, Rejected, Unavailable
 from .tools import one_line, shorten, some
 from .versions import trees_for
@@ -77,7 +77,7 @@ def _notes(s: Session) -> str | None:
 
 def opening(s: Session, summary: str | None, unseen: str) -> list[Message]:
     notes = [*s.state.summaries, *([summary] if summary else [])]
-    out: list[Message] = [{"role": "user", "content": [{"type": "text", "text": t} for t in human_words(s)]}]
+    out: list[Message] = [{"role": "user", "content": [{"type": "text", "text": t} for t in human_words(s) or [NO_USER_MESSAGE]]}]
     facts = FROM_HARNESS + facts_now(s, bool(notes))
     if s.model.system_notes:
         out.append({"role": "system", "content": [{"type": "text", "text": facts}]})
@@ -85,7 +85,7 @@ def opening(s: Session, summary: str | None, unseen: str) -> list[Message]:
         out[0]["content"].append({"type": "text", "text": f"<harness>\n{facts}\n</harness>"})
     said = "\n\n".join(f"My notes, part {i} of {len(notes)}:\n{t}" for i, t in enumerate(notes, 1)) or "I will look at the current state of the files before going on."
     out.append({"role": "assistant", "content": [{"type": "text", "text": said}]})
-    out.append({"role": "user", "content": [{"type": "text", "text": "[automatic turn: the user has not written anything new]" + unseen}]})
+    out.append({"role": "user", "content": [{"type": "text", "text": NO_USER_MESSAGE + unseen}]})
     return out
 
 
@@ -107,7 +107,10 @@ def human_words(s: Session) -> list[str]:
 
 def facts_now(s: Session, have_notes: bool) -> str:
     st = s.state
-    lines = ["This conversation continues in a fresh context. The user's messages above are complete and in order; all but the last may already be dealt with."]
+    woken = next((m for m in st.messages if m["n"] == st.since), None)
+    lines = ["This conversation continues in a fresh context. The user's messages above are complete and in order; " + (
+        f"what they wrote before the message in {woken['path']} arrived is over. That message, from the agent of session {woken['name']}, is what you are working on now."
+        if woken else "all but the last may already be dealt with.")]
     changes = s.files.store.lines(*trees_for(s.files.store, st.changed(whole_session=True)))
     if changes:
         rows = [f"  {c.status} {one_line(c.path, 200)}" + (f" (+{c.added} -{c.removed})" if c.added is not None else "") for c in changes[:60]]
@@ -127,6 +130,10 @@ def facts_now(s: Session, have_notes: bool) -> str:
     answered = [q for q in st.questions if q["answer"]]
     if answered:
         lines.append("Questions already answered: " + " | ".join(f"{q['text']} -> {q['answer']}{'' if q['by'] == 'human' else ' (your default; nobody was there)'}" for q in answered[-10:]))
+    if st.messages:
+        lines.append("Messages from other sessions, written by the agents there and not by the user: " + ", ".join(f"{m['path']} from {m['name']}" for m in st.messages[-10:]))
+    if st.sent:
+        lines.append(f"Messages you have passed on: {len(st.sent)}, the last one to {st.sent[-1]['name']}: {one_line(st.sent[-1]['text'], 300)}")
     if s.state.context.notes:
         lines += s.state.context.notes
     lines.append("Everything said and done so far, with complete outputs, is in /run/bowline/history.md and /run/bowline/out. Commands listed there have been "
@@ -160,6 +167,8 @@ def write_history(s: Session) -> None:
             lines.append(f"[{e.n}] result{'' if d['ok'] else ' (failed)'}{', full output in out/' + str(d['out']) + '.txt' if d.get('out') else ''}:\n{shown}")
         elif e.kind == "harness.noted":
             lines.append(f"[{e.n}] bowline: {d['text']}")
+        elif e.kind == "message.arrived":
+            lines.append(f"[{e.n}] message from the agent of session {d['name']}, not from the user: {json.dumps(d['text'], ensure_ascii=False)}")
         elif e.kind == "epoch.opened" and d.get("summary"):
             lines.append(f"\n## [{e.n}] notes written before a fresh context\n{d['summary']}")
     (s.shared_dir / "history.md").write_text("\n".join(lines).encode("utf-8", "replace").decode())

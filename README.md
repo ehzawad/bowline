@@ -8,7 +8,7 @@ A coding agent for the terminal. It works without asking all the time, because e
 
 It started as a list of what goes wrong in Claude Code, taken from 2,783 of its GitHub issues: [what they say, and what is avoided, reduced or not solved here](docs/ISSUES.md). The [design](docs/DESIGN.md) says why it is built this way, and what was taken from Codex, Pi and DeepSeek Harness. The [comparison](docs/COMPARISON.md) shows the same agent, playing the same moves, in Claude Code and in bowline. Its situations were chosen by us and are mostly ones bowline was built for, and Claude Code's auto mode could not be tested that way.
 
-**Status:** new. Tested on Linux by about 710 tests, by thousands of random histories, by killing it before every single change it makes to a file, and by reviewers who tried to break it. Claude models have played their part in it through files. It has never talked to the live API, has not been used on real work for weeks, and never ran on a Mac.
+**Status:** new. Tested on Linux by about 770 tests, by thousands of random histories, by killing it before every single change it makes to a file, and by reviewers who tried to break it. Claude models have played their part in it through files. It has never talked to the live API, has not been used on real work for weeks, and never ran on a Mac.
 
 ## Try it without an account
 
@@ -41,6 +41,27 @@ You get the answer as soon as it is there. The checks run behind the prompt; kee
 | `bowline held`, `bowline accept` | changes that wait for your agreement |
 | `bowline run -- npm test` | run your own command in the same sandbox, for code you have not read yet |
 
+## Sessions that talk to each other
+
+Two sessions on the same machine can pass each other messages. Give them names and say what you want:
+
+```bash
+bowline --name api   # in one terminal
+```
+```bash
+bowline --name web   # in another one, in the same project or in a different one
+```
+
+Then type in `web`: *ask api what GET /users returns now, and build the list with that.* The agent there writes to the other one. The message becomes part of the other agent's context before its next step, or wakes it up if it is idle, and the answer comes back the same way. There is no server; without a name, a session goes by the last four characters of its id. In scripts it works too: `bowline -p --name web "ask api ..."` waits for the answer.
+
+* An agent reads only what was written to it, not the other conversation. You see every message on the screen, and `bowline log` has them in full.
+* A message is never taken for your words. It cannot allow anything, and what it asks for goes through the same sandbox, questions and undo as everything else.
+* Between two projects you are asked first, and see the whole text. An answer to a message from there needs no question. `--talk ../api` allows it all from the start.
+* A session that is closed gets its messages when you go on with it.
+* An idle session does not wake up while you are typing, while a result needs your decision, or after you have stopped it with Escape. It says that a message is waiting, and the agent gets it with your next one.
+* Messages cost what any other request costs. After 10 of them have woken a session, or after it has sent 30, it waits for a word from you, so two agents cannot keep each other busy all night. `wake = false` in the settings keeps idle sessions asleep.
+* To say something yourself to a session in another terminal: `bowline say --session api "..."`.
+
 ## What the result means
 
 | | Exit status | |
@@ -48,7 +69,7 @@ You get the answer as soon as it is there. The checks run behind the prompt; kee
 | TESTED | 0 | the checks pass, and at least one test fails without the change |
 | CHECKS PASS | 0 | nothing broke, and no test shows that it does what you asked |
 | NOT CHECKED, CHECKED ONLY BY THE AGENT ITSELF | 0 | there is no check, or only one the agent chose |
-| ANSWERED, NO FILE OF THE PROJECT WAS CHANGED | 0 | a question, or work outside the project such as a commit |
+| ANSWERED, NO FILE OF THE PROJECT WAS CHANGED | 0 | a question, or work outside the project such as a commit or a message to another session |
 | CHECKS FAIL | 1 | something fails that does not fail without the agent's change |
 | CHECKS FAIL, NOT KNOWN IF BECAUSE OF THIS CHANGE | 3 | the comparison gave no clear answer |
 | CHECKS FAIL, ALSO WITHOUT THIS CHANGE | 3 | the same tests failed anyway |
@@ -78,13 +99,14 @@ A project file can only make things stricter. Everything else (model, effort, co
 * reaching a host. PyPI, crates.io, the Go proxy, Maven Central and a few others only hand out packages, and are open. **npm is not**, because anyone can also publish there; expect one question per session, or start with `--host registry.npmjs.org`.
 * changing git state, such as a commit. Hooks and git's settings stay protected even then.
 * using a folder outside the project, or a service of your machine, such as a database on port 5432
+* writing to a session that works on another project
 * changing a file that other programs run by themselves: `.envrc`, `.vscode/`, `.husky/`, `.claude/` and so on. The question shows the new content.
 
 You answer `y` for this once, `s` for the session or `p` for always in this project, where that makes sense, and `n` with a reason if you like. With nobody watching, the answer is no. The report lists what was needed, and held changes wait for `bowline accept`. The exit status does not change because of it: if a script needs the agent to commit, start it with `--git`.
 
 ## What it costs
 
-You pay for tokens at API prices. Six tools and the instructions take about 1,600 tokens (Claude Code's: about 9,700); the rest depends on the work. A session stops at $10 unless you say otherwise, and `bowline cost` shows every model call.
+You pay for tokens at API prices. Seven tools and the instructions take about 1,800 tokens (Claude Code's: about 9,700); the rest depends on the work. A session stops at $10 unless you say otherwise, and `bowline cost` shows every model call.
 
 A Claude subscription login [cannot be used in other tools](https://code.claude.com/docs/en/legal-and-compliance), so you need a Claude Console account. Some subscriptions include [API credits](https://support.claude.com/en/articles/15036540) that work with it. For heavy daily use, Claude Code on a subscription is likely cheaper.
 
@@ -103,6 +125,7 @@ The default model is Claude Opus 5.6, which requires that Anthropic may keep req
 * **Not every machine can give a command a layer of its own.** On network file systems, inside most containers and on file systems without layers, commands work on your files directly. Undo then works from a comparison, may include your own edits, and asks first.
 * **macOS:** the sandbox is written and was never run on a Mac. If it does not hold, you are asked before every command. **Windows:** only through WSL.
 * **Ubuntu 24.04** and later stop programs from creating sandboxes until you allow it; `bowline doctor` says how. In most containers it does not work either; `--no-sandbox` is for machines you can throw away.
+* **Messages between sessions stay on one machine**, and reach only sessions of bowline.
 * **Not there:** MCP, hooks, plugins, skills, sub-agents, web search, plan mode, editor integration. If you live by these, stay with Claude Code. It also has a sandbox (off by default), a checkpoint feature and hooks, with which part of this can be had there.
 
 ## Working on it
@@ -112,4 +135,4 @@ uv venv && uv pip install -e '.[anthropic,dev]'
 .venv/bin/python -m pytest -n 4 && .venv/bin/mypy && .venv/bin/ruff check
 ```
 
-About 11,000 lines, 4,700 more of tests, and nothing but the standard library except for the model's SDK. `docs/DESIGN.md` has a map. `python3 compare/bench.py` repeats the comparison with Claude Code in a few minutes; its first lines say what it needs. MIT license.
+About 11,600 lines, 5,600 more of tests, and nothing but the standard library except for the model's SDK. `docs/DESIGN.md` has a map. `uv run --extra anthropic python compare/bench.py` repeats the comparison with Claude Code in a few minutes; its first lines say what it needs. MIT license.

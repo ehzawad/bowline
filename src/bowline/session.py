@@ -26,13 +26,13 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, Protocol
 
-from . import __version__, checks, epochs, landing, policy, prompt, settle, work
+from . import __version__, checks, epochs, landing, peers, policy, prompt, settle, work
 from .config import Config, config_dir, explain, state_dir
 from .context import digest, text_of
 from .disk import FULL, write_durably
 from .files import Files
 from .gitcode import Guard, told_to_use, users_git
-from .log import Blobs, Event, Log, Origin, SessionBusy, clean
+from .log import Blobs, Event, Log, Origin, clean
 from .measure import Baseline, in_words
 from .models import (
     Block,
@@ -134,7 +134,7 @@ class Session:
     # -- starting and resuming ---------------------------------------------------------------------
 
     @classmethod
-    def create(cls, folder: Path, config: Config, model: Model, ui: UI, *, readonly: bool = False) -> Session:
+    def create(cls, folder: Path, config: Config, model: Model, ui: UI, *, readonly: bool = False, name: str = "") -> Session:
         workspace, cwd = locate(folder)
         sid = f"{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
         directory = state_dir() / "sessions" / sid
@@ -144,7 +144,7 @@ class Session:
             found = s._named_checks()
             if not found and config.detect_checks and not readonly:
                 found = s.detect(s.part) or (s.detect() if s.part else {})
-            s.record("harness", "session.opened", v=VERSION, id=sid, version=__version__, workspace=str(workspace), cwd=cwd, tree=s.files.tree, files=len(s.files.known),
+            s.record("harness", "session.opened", v=VERSION, id=sid, name=name, version=__version__, workspace=str(workspace), cwd=cwd, tree=s.files.tree, files=len(s.files.known),
                      uncovered=s.files.uncovered(s.box.layers), max_file=s.files.max_file, readonly=readonly, checks=found, confined=s.confined, layers=s.box.layers, free=s.free, network=s.box.net is not None, sandbox=s.box.name,
                      findings=[asdict(f) for f in findings], told=prompt.current()[2], model=model.name, config=explain(config), attended=ui.attended,
                      platform=f"{platform.system()} {platform.machine()}", date=time.strftime("%Y-%m-%d"), git=s._describe_git())
@@ -166,6 +166,7 @@ class Session:
         try:
             h = s.state.header
             if moved_to:
+                Store(project_dir(moved_to) / "trees").adopt(project_dir(Path(h["workspace"])) / "trees")  # or nothing from before could be undone
                 s.record("human", "session.moved", workspace=str(moved_to), cwd=str(moved_to))
                 h["workspace"] = h["cwd"] = str(moved_to)
             if not Path(h["workspace"]).is_dir():
@@ -222,7 +223,7 @@ class Session:
     def _equip(self, workspace: Path, cwd: str) -> list[Any]:
         self.workspace, self.cwd = workspace, cwd
         may = allowed(workspace)
-        self.config = replace(self.config, hosts=tuple(dict.fromkeys((*self.config.hosts, *may.get("host", ())))), ports=tuple(dict.fromkeys((*self.config.ports, *may.get("port", ())))), git=self.config.git or bool(may.get("git")))
+        self.config = replace(self.config, hosts=tuple(dict.fromkeys((*self.config.hosts, *may.get("host", ())))), ports=tuple(dict.fromkeys((*self.config.ports, *may.get("port", ())))), git=self.config.git or bool(may.get("git")), talk=tuple(dict.fromkeys((*(os.path.realpath(os.path.expanduser(d)) for d in self.config.talk), *may.get("talk", ())))))
         (self.shared_dir / "out").mkdir(parents=True, exist_ok=True, mode=0o700)
         (self.dir / "inbox").mkdir(exist_ok=True)
         project = project_dir(workspace)
@@ -405,6 +406,7 @@ class Session:
         out = [f"Git: {x}" for x in self.git_moves()]
         out += [f"It could write to {some(sorted(reached['dirs']))}"] if reached.get("dirs") else []
         out += [f"It could use the service at port {some(sorted(reached['ports']))} of this machine"] if reached.get("ports") else []
+        out += [f"It wrote to session {some(to)}"] if (to := list(dict.fromkeys(m["name"] + ("" if m["open"] else " (closed; it gets this when you go on with it)") for m in self.state.sent if m["n"] > self.state.since))) else []
         return out
 
     def worked(self) -> bool:
@@ -444,14 +446,44 @@ class Session:
     def ask(self, text: str) -> dict[str, Any]:
         """Take a request and work on it until the model stops. If nobody is watching, that includes finding out whether it is
         done; otherwise the caller shows the answer first and then calls `check`."""
+        facts = self._before_request()
+        self.record("human", "human.said", text=clean(text), how="prompt", request=True, **facts)
+        return self._work_on_it()
+
+    def ask_from_elsewhere(self) -> dict[str, Any]:
+        """The user has written from another terminal while nobody was working here, so that is the next request."""
+        facts, files = self._before_request(), self.letters()
+        if text := "\n\n".join(t for f in files if (t := f.read_text(errors="replace")).strip()):
+            self.record("human", "human.said", text=clean(text), how=ELSEWHERE, request=True, **facts)
+        for f in files:  # not before it is in the log: killed in between, bowline would lose the user's words
+            f.unlink()
+        return self._work_on_it() if text else {"word": "unchanged", "why": ""}
+
+    def wake(self) -> dict[str, Any]:
+        """Nobody has asked for anything, but the agent of another session has written. What comes of it can be looked at and
+        taken back by itself, like a request."""
+        facts = self._before_request()
+        return self._work_on_it() if peers.take(self, request=facts) else {"word": "unchanged", "why": ""}
+
+    def _before_request(self) -> dict[str, str]:
         self.stop.clear()
         self.look(force=True)
         self._remind()
         refs = self._refs()
-        self.record("human", "human.said", text=clean(text), how="prompt", request=True, **({"refs": self.files.store.put(json.dumps(refs).encode())} if refs else {}))
+        return {"refs": self.files.store.put(json.dumps(refs).encode())} if refs else {}
+
+    def _work_on_it(self) -> dict[str, Any]:
         self.rounds, self.told = 0, set()
         self.baseline.start()
         return self.run()
+
+    def asleep(self) -> str:
+        """Why a message from another session does not wake this one now, if it does not."""
+        if not self.config.wake:
+            return "the setting wake is off"
+        if self.state.verdict and self.state.verdict["word"] == "interrupted":
+            return "you stopped the agent"
+        return f"messages have started the agent {peers.WAKES} times since you last wrote something" if self.state.unprompted.get("woken", 0) >= peers.WAKES else ""
 
     def _remind(self) -> None:
         """The user may refer to the report ("do the second thing it lists"), so the model has to know what was in it."""
@@ -482,17 +514,27 @@ class Session:
         self.stop.wait(seconds)
 
     def _incoming(self) -> bool:
-        """Move everything the user sent meanwhile into the log."""
-        texts = []
+        """Move everything that was sent meanwhile into the log: by the user, and by the agents of other sessions. The latter
+        waits until the open calls are done, because one of them may be waiting for just that."""
+        came = False
         while not self._said.empty():
-            texts.append(self._said.get())
-        for f in sorted((self.dir / "inbox").glob("*.txt")):
-            texts.append(f.read_text(errors="replace"))
+            came |= self._heard(self._said.get(), "while working")
+        for f in self.letters():
+            came |= self._heard(f.read_text(errors="replace"), ELSEWHERE)
             f.unlink()
-        for t in texts:
-            if t.strip():
-                self.record("human", "human.said", text=clean(t), how="while working", request=False)
-        return any(t.strip() for t in texts)
+        return bool(not self.state.context.unanswered and peers.take(self)) or came
+
+    def _heard(self, text: str, how: str) -> bool:
+        if text.strip():
+            self.record("human", "human.said", text=clean(text), how=how, request=False)
+        return bool(text.strip())
+
+    def letters(self) -> list[Path]:
+        """What the user has sent with `bowline say` from another terminal."""
+        return sorted((self.dir / "inbox").glob("*.txt"))
+
+    def user_wrote(self) -> bool:
+        return self.has_unsent or bool(self.letters())
 
     # -- the loop ----------------------------------------------------------------------------------
 
@@ -734,6 +776,8 @@ class Session:
                 text = "Not run: bowline was closed before this call started. Repeat it if it is still needed."
             elif c["name"] == "ask":
                 text = "The user has not answered this question."
+            elif c["name"] == "message":
+                text = peers.cut_off(self, c["id"])
             elif self.box.layers and not c["input"].get("background"):
                 text = ("Cut off: bowline was closed while this was running. Nothing it wrote in the project was kept. What it did elsewhere, for example over the network or to git, "
                         "is not known. It was not repeated.")
@@ -987,6 +1031,9 @@ def allowed(workspace: Path) -> dict[str, list[str]]:
         return {}
 
 
+ELSEWHERE = "from another terminal"
+
+
 def project_dir(workspace: Path) -> Path:
     return state_dir() / "projects" / f"{workspace.name}-{digest(str(workspace))[:10]}"
 
@@ -1014,11 +1061,7 @@ def deliver(sid: str, text: str) -> None:
     inbox = state_dir() / "sessions" / sid / "inbox"
     if not inbox.is_dir():
         raise FileNotFoundError(f"there is no session {sid}")
-    try:
-        Log(inbox.parent).close()
-    except SessionBusy:
-        pass
-    else:
+    if not peers.is_open(sid):
         raise FileNotFoundError(f"nobody is working in session {sid}. Go on with it: bowline resume --session {sid} \"...\"")
     tmp = inbox / f".{secrets.token_hex(4)}"
     tmp.write_text(text)

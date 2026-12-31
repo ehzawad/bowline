@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any
 
-from . import checks, measure, prompt, report
+from . import checks, measure, peers, prompt, report
 from .checks import Finding
 from .tools import some
 from .versions import FOLDER, trees_for
@@ -80,8 +80,10 @@ def conclude(s: Session, said: str, findings: list[Finding], *, told: bool = Fal
         word, why = "answered", "; ".join(elsewhere)
     else:
         word, why = checks.verdict(s.worked(), findings, admitted=admitted, told=told, elsewhere=elsewhere, looked=s.where_looked())
-    if word == "unchanged" and (bad := [r for c in s.state.checks if (r := s.state.run_on(c, s.files.tree)) and r.outcome == "failed"]):
-        why = "; ".join(f"{checks.quoted(r.command)}: {r.why}" for r in bad)
+    if word in ("unchanged", "elsewhere") and (bad := [r for c in s.state.checks if (r := s.state.run_on(c, s.files.tree)) and r.outcome == "failed"]):
+        why = "; ".join([*elsewhere, *(f"{checks.quoted(r.command)}: {r.why}" for r in bad)])
+    if peers.waiting(s) and not s.ui.attended:
+        s.notice("A message from another session came too late for this run. The agent gets it when you go on with this session.")
     if s.state.open_questions and word != "failing":
         q = s.state.open_questions[0]["text"]
         word, why = "blocked", f"it asks: {q}" + (f"  So far: {why}" if why else "")

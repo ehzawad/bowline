@@ -129,6 +129,6 @@ Test names below are in `tests/`.
 ## What is missing on purpose, and what is just missing
 
 * **Extensions** are the largest theme of all, and bowline has none: no MCP, no hooks, no plugins, no skills. A good part of those 218 issues comes from code of others running inside the harness with all of its rights. An extension that ran in the sandbox like everything else would avoid that; it is not built. What works today is a program the agent can call.
-* **Sub-agents** are missing too. In one study they cost three times as much for no measurable gain on tasks that fit into one context; for work that splits cleanly they do help, and then you will miss them.
+* **Sub-agents** are missing too. In one study they cost three times as much for no measurable gain on tasks that fit into one context; for work that splits cleanly they do help, and then you will miss them. You can start several sessions yourself, and they can pass each other messages.
 * **Windows** works only through WSL. The **macOS** sandbox is written and has never run on a Mac.
 * There is no web search, no plan mode, no IDE integration, and no way to take over a session on another device.

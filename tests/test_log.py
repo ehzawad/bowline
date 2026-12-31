@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import fcntl
 import os
 import random
+import threading
 from pathlib import Path
 
 import pytest
@@ -28,6 +30,14 @@ def test_one_writer(tmp_path: Path) -> None:
         Log(tmp_path)
     log.close()
     Log(tmp_path).close()
+
+
+def test_a_look_at_whether_it_is_open_does_not_keep_anyone_out(tmp_path: Path) -> None:
+    Log(tmp_path).close()
+    with (tmp_path / "lock").open() as f:
+        fcntl.flock(f, fcntl.LOCK_SH)
+        threading.Timer(0.03, lambda: fcntl.flock(f, fcntl.LOCK_UN)).start()
+        Log(tmp_path).close()
 
 
 @pytest.mark.parametrize("fails", [OSError(28, "No space left on device"), KeyboardInterrupt()])

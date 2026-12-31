@@ -14,7 +14,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from . import report, views
+from . import peers, report, views
 from .session import Session
 from .terminal import Terminal
 from .tools import one_line, printable, some
@@ -42,7 +42,7 @@ class Chat:
         self.later: list[str] = []  # lines that have to wait until the thread is free
         self.offer = False  # does Enter alone send the agent back to work?
         self.leaving = False
-        self._warned = False
+        self._warned = self._told = self._stumbled = False
         self._pressed = 0.0
         threading.Thread(target=self._work, daemon=True).start()
 
@@ -56,7 +56,9 @@ class Chat:
             self.ui.events.put(("done", (name, result)))
 
     def _start(self, name: str, job: Callable[[], Any], doing: str = "") -> None:
-        self.job, self.offer = name, False
+        self.job = name
+        self.offer &= name == "attend"  # looking after processes changes nothing about the result that is on the screen
+        self._told &= name != "ask"
         if doing:
             self.ui.busy(True, doing)
         self.jobs.put((name, job))
@@ -72,8 +74,8 @@ class Chat:
             try:
                 kind, data = self.ui.events.get(timeout=0.5)
             except queue.Empty:
-                if not self.job and self.s.processes:
-                    self._start("attend", self.s.attend)
+                if not self.job:
+                    self._idle()
                 continue
             if kind == "done":
                 self._done(*data)
@@ -87,6 +89,20 @@ class Chat:
             elif kind == "escape" and self.job in STOPPABLE:
                 self.s.stop.set()
         return 0
+
+    def _idle(self) -> None:
+        """Nobody has typed anything, but something may have come from elsewhere."""
+        s, ui = self.s, self.ui
+        if (said := s.letters()) or peers.waiting(s):
+            why = "bowline stumbled over it" if self._stumbled else "" if said else s.asleep() or ("the result above needs your decision" if self.offer else "you are typing" if ui.editor.text else "")
+            if not why:
+                self._start("ask", s.ask_from_elsewhere if said else s.wake, "thinking")
+                return
+            if not self._told:
+                ui.line(ui.paint(f"  A message {'of yours from another terminal' if said else 'from another session'} is waiting, because {why}. The agent gets it with your next message.", "warn"))
+            self._told = True
+        if s.processes and not self._stumbled:
+            self._start("attend", s.attend)
 
     def _interrupt(self, signum: int, frame: Any) -> None:
         if self.job in STOPPABLE:
@@ -107,6 +123,7 @@ class Chat:
         self.ui.busy(False)
         s, ui = self.s, self.ui
         if isinstance(result, Exception):
+            self._stumbled = True  # so what it does by itself is not tried again and again
             ui.line(ui.paint(f"  bowline stumbled: {type(result).__name__}: {one_line(str(result), 500)}. The session is intact; its log is in {s.dir}", "bad"))
         elif name == "ask" and not result and not self.leaving:
             self._start("check", s.check, "checking")  # the answer is on the screen; now find out whether it holds
@@ -131,6 +148,7 @@ class Chat:
 
     def _line(self, line: str, *, echo: bool = True) -> None:
         text = line.strip("\n")
+        self._stumbled = False
         if echo and (text.strip() or self.offer):
             self.ui.echo(text)
         if (command := views.command(text)) is not None:
@@ -197,7 +215,7 @@ def welcome(ui: Terminal, s: Session, resumed: bool) -> None:
     box = "sandboxed" if s.confined else "no sandbox, as you asked" if s.free else "NO SANDBOX, so you are asked before every command (see: bowline doctor)" if ui.attended else \
         "NO SANDBOX, so every command will be refused. If this machine is disposable, add --no-sandbox"
     limit = f"stops at ${s.config.max_cost:.2f}" if s.model.priced else "price not known, so there is no cost limit"
-    ui.line(ui.paint(f"bowline {__version__}  ·  {s.model.name}  ·  {box}  ·  {limit}" + ("  ·  read-only: it answers and changes nothing" if s.readonly else ""), "dim"))
+    ui.line(ui.paint(f"bowline {__version__}  ·  {s.model.name}  ·  {box}  ·  {limit}" + ("  ·  read-only: it answers and changes nothing" if s.readonly else "") + f"  ·  session {peers.called(s.dir.name, h)}", "dim"))
     if s.confined and not s.box.layers:
         why = next((f["detail"] for f in h["findings"] if not f["ok"]), "")
         ui.line(ui.paint(f"commands work directly on the project here, because {one_line(why, 200)}. Undo works, but cannot always tell your edits from the agent's", "warn"))
@@ -209,8 +227,8 @@ def welcome(ui: Terminal, s: Session, resumed: bool) -> None:
         ui.line(ui.paint(f"instructions: {some(given)}" + ("" if any("CLAUDE" in g for g in given) or not (s.workspace / "CLAUDE.md").is_file() else " (CLAUDE.md is not read when there is an AGENTS.md)"), "dim"))
     if s.log.damage or s.state.repaired:
         ui.line(ui.paint("the log of this session was damaged; it goes on from the last good event", "warn"))
-    if resumed and s.state.human:
-        first, last = one_line(s.state.human[0][1], 200), next((report.last_words(m) for m in reversed(s.state.context.settled) if m["role"] == "assistant"), "")
+    if resumed and (s.state.human or s.state.messages):
+        first, last = views.begun(s.state, 200), next((report.last_words(m) for m in reversed(s.state.context.settled) if m["role"] == "assistant"), "")
         ui.line(ui.paint(f"\nsession {h['id']}, begun with: {first}", "dim"))
         if last:
             ui.line(ui.paint("the agent's last words:", "dim"))

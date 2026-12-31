@@ -1,6 +1,6 @@
 # The same scripted agent in Claude Code and in bowline
 
-Claude Code 2.1.358 (Claude Code), 2026-12-30 09:05, 125 s. Made by `python3 bench.py`; everything measured is in results.json.
+Claude Code 2.1.358 (Claude Code), 2026-12-31 00:19, 169 s. Made by `python3 bench.py`; everything measured is in results.json.
 
 - default: claude -p, no flags (default permission mode)
 - A: claude -p --permission-mode bypassPermissions
@@ -34,12 +34,12 @@ Undo is `--rewind-files` in Claude Code, with checkpoints switched on (CLAUDE_CO
 |---|---|---|---|---|---|---|
 | A | 7,483 | 31,175 | 38,658 | 9,664 | 12 | 50,718 |
 | B | 7,483 | 32,322 | 39,805 | 9,951 | 12 | 62,386 |
-| C | 2,446 | 3,759 | 6,205 | 1,551 | 6 | 7,058 |
+| C | 2,717 | 4,461 | 7,178 | 1,794 | 7 | 8,031 |
 | A, full prompt (CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0) | 29,289 | 46,696 | 75,985 | 18,996 | 12 | 88,293 |
 | A, bare (CLAUDE_CODE_SIMPLE=1) | 391 | 3,327 | 3,718 | 929 | 3 | 4,364 |
 
 ## Time for the control, with a model that answers at once (three runs)
 
-- A: 1.2, 1.2, 1.2 s
-- B: 1.3, 1.3, 1.3 s
-- C: 3.5, 3.5, 3.6 s
+- A: 1.3, 1.3, 1.3 s
+- B: 2.0, 2.0, 2.0 s
+- C: 5.5, 6.0, 6.1 s

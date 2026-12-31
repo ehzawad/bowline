@@ -15,7 +15,7 @@ from .log import Event
 from .tools import some
 from .versions import Change, Folder, net
 
-VERSION = 2
+VERSION = 3
 
 
 @dataclass(slots=True)
@@ -88,6 +88,9 @@ class State:
     prompt: int = 0  # size of the last prompt in tokens
     misses: list[dict[str, Any]] = field(default_factory=list)
     epochs: list[dict[str, Any]] = field(default_factory=list)
+    messages: list[dict[str, Any]] = field(default_factory=list)  # from the agents of other sessions
+    sent: list[dict[str, Any]] = field(default_factory=list)  # to them
+    unprompted: dict[str, int] = field(default_factory=dict)  # messages sent, and times it was woken by one, since the user last wrote something
     review: dict[str, Any] | None = None
     verdict: dict[str, Any] | None = None
     said: str = ""  # the last message of the agent that said something
@@ -124,13 +127,27 @@ class State:
 
     def _human_said(self, e: Event, d: dict[str, Any]) -> None:
         self.human.append((e.n, d["text"]))
+        self.unprompted = {}
         if d.get("request"):  # a new request, as opposed to steering the current one
-            self.base, self.since, self.refs = self.tree, e.n, d.get("refs", "")
-            self.reached = {}
-            self.review = self.verdict = None
-            self.checks = {c: src for c, src in self.checks.items() if src != "agent"}
-            self.observed = []
-            self.notices, self.refused = [], []
+            self._begin(e, d)
+
+    def _begin(self, e: Event, d: dict[str, Any]) -> None:
+        self.base, self.since, self.refs = self.tree, e.n, d.get("refs", "")
+        self.reached = {}
+        self.review = self.verdict = None
+        self.checks = {c: src for c, src in self.checks.items() if src != "agent"}
+        self.observed = []
+        self.notices, self.refused = [], []
+
+    def _message_arrived(self, e: Event, d: dict[str, Any]) -> None:
+        self.messages.append({"n": e.n, **d})
+        if d.get("request"):  # nobody was working, and it is what the agent works on now
+            self._begin(e, d)
+            self.unprompted["woken"] = self.unprompted.get("woken", 0) + 1
+
+    def _message_sent(self, e: Event, d: dict[str, Any]) -> None:
+        self.sent.append({"n": e.n, **d})
+        self.unprompted["sent"] = self.unprompted.get("sent", 0) + 1
 
     def _harness_noted(self, e: Event, d: dict[str, Any]) -> None:
         if d.get("sent_back"):

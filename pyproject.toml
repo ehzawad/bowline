@@ -36,7 +36,7 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "RET"]
 ignore = ["E501", "SIM105", "SIM108", "SIM115"]
 
 [tool.ruff.lint.isort]
-known-local-folder = ["world", "conftest", "test_files", "test_text", "emulator"]
+known-local-folder = ["world", "test_cli", "conftest", "test_files", "test_text", "emulator"]
 
 [tool.mypy]
 strict = true

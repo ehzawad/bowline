@@ -21,7 +21,7 @@ from typing import Any, Literal
 
 from .config import Config, config_dir, state_dir
 
-Kind = Literal["host", "port", "git", "dir", "autorun", "lose", "unconfined", "limit"]
+Kind = Literal["host", "port", "git", "dir", "autorun", "lose", "unconfined", "limit", "talk"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,9 +114,10 @@ def missing(wanted: Iterable[Need], granted: set[str]) -> list[Need]:
 def in_words(kind: str, what: str) -> str:
     """The one place where a need is put into words. Fits after "agree to" and before "needs agreement"."""
     return {"host": f"reaching {what}", "port": f"using the service at port {what} of the user's machine", "git": "changing git state", "dir": f"access to {what}",
-            "autorun": f"changing {what}", "lose": f"replacing or deleting {what}, of which no copy can be kept", "unconfined": "doing this without a sandbox", "limit": f"going on, with {what}"}.get(kind, what)
+            "autorun": f"changing {what}", "lose": f"replacing or deleting {what}, of which no copy can be kept", "unconfined": "doing this without a sandbox", "limit": f"going on, with {what}",
+            "talk": f"passing messages to sessions in {what}"}.get(kind, what)
 
 
 def flag(kind: str, what: str) -> str:
     """How to allow it from the start."""
-    return {"host": f"--host {what}", "port": f"--port {what}", "git": "--git"}.get(kind, "")
+    return {"host": f"--host {what}", "port": f"--port {what}", "git": "--git", "talk": f"--talk {what}"}.get(kind, "")

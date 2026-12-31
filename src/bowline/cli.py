@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import __version__, checks, prompt, report, views
+from . import __version__, checks, peers, prompt, report, views
 from .config import Config, ConfigError, explain, load, state_dir
 from .context import digest
 from .disk import FULL, write_durably
@@ -64,6 +64,8 @@ def parser() -> argparse.ArgumentParser:
             q.add_argument("--session", help="which one; the last one of this project if not given")
             q.add_argument("--moved", action="store_true", help="the project of this session is now in this folder")
             q.add_argument("--write", action="store_true", help="a session that was begun with `ask` may change files from now on")
+        else:
+            q.add_argument("--name", help="what other sessions call this one")
         q.add_argument("text", nargs="*", help="what you want" if name != "resume" else "an answer or a new request")
         q.add_argument("-p", "--print", dest="unattended", action="store_true", help="nobody is watching: never ask, exit when done")
         q.add_argument("--json", action="store_true", help="print events as JSON lines (implies -p)")
@@ -78,6 +80,7 @@ def parser() -> argparse.ArgumentParser:
         q.add_argument("--host", action="append", dest="hosts", metavar="NAME", help="allow network access to this host (repeatable)")
         q.add_argument("--port", action="append", dest="ports", metavar="N", help="allow commands to use this service of your machine, such as 5432 (repeatable)")
         q.add_argument("--env", action="append", metavar="NAME", help="let commands see this environment variable (repeatable)")
+        q.add_argument("--talk", action="append", metavar="FOLDER", help="allow messages to the sessions of this other project (repeatable)")
         q.add_argument("--git", action="store_true", default=None, help="allow commits and other changes to git state")
         q.add_argument("--no-sandbox", dest="sandbox", action="store_const", const="none", help="this machine is disposable: run commands without a sandbox and without asking")
         q.add_argument("--review", action="store_true", default=None, help="have a second, fresh reviewer try out the result")
@@ -121,7 +124,7 @@ def parser() -> argparse.ArgumentParser:
 COMMANDS = {"do", "ask", "resume", "show", "log", "diff", "cost", "undo", "held", "accept", "output", "replay", "say", "sessions", "run", "clean", "doctor", "config", "prompt", "demo"}
 
 
-TAKE_VALUES = {"-C", "--model", "--effort", "--max-cost", "--max-minutes", "--check", "--require", "--host", "--port", "--env", "--session"}
+TAKE_VALUES = {"-C", "--model", "--effort", "--max-cost", "--max-minutes", "--check", "--require", "--host", "--port", "--env", "--session", "--name", "--talk"}
 MEANT = {"continue": "resume", "status": "show", "history": "log", "list": "sessions", "login": "doctor", "setup": "doctor", "revert": "undo", "rollback": "undo", "test": "run -- your test command"}
 
 
@@ -162,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def flags(args: argparse.Namespace) -> dict[str, Any]:
-    return {k: getattr(args, k, None) for k in ("model", "effort", "max_cost", "max_minutes", "checks", "detect_checks", "hosts", "ports", "env", "git", "review", "require", "sandbox")}
+    return {k: getattr(args, k, None) for k in ("model", "effort", "max_cost", "max_minutes", "checks", "detect_checks", "hosts", "ports", "env", "git", "review", "require", "sandbox", "talk")}
 
 
 def make_model(name: str, long_cache: bool = False) -> Model:
@@ -177,6 +180,12 @@ def cmd_do(args: argparse.Namespace, *, readonly: bool = False, resume: str | No
     folder = Path(args.folder)
     workspace, _ = locate(folder)
     given = flags(args)
+    if args.talk:
+        given["talk"] = [str(locate(Path(t))[0]) for t in args.talk]
+    name = getattr(args, "name", None) or ""
+    if name and not peers.NAME.fullmatch(name):
+        print("bowline: a name for a session begins with a letter and has only letters, digits, - _ and . in it", file=sys.stderr)
+        return 2
     before = State.of(Log(state_dir() / "sessions" / resume, writer=False).events()) if resume else None
     if before and before.epochs:  # what was chosen for a session holds until something else is chosen
         params = before.context.params
@@ -206,7 +215,7 @@ def cmd_do(args: argparse.Namespace, *, readonly: bool = False, resume: str | No
     signal.signal(signal.SIGINT, leave)
     if isinstance(ui, Terminal):
         ui.busy(True, "looking at the project")
-    s = Session.resume(resume, config, model, ui, moved_to=workspace if args.moved else None) if resume else Session.create(folder, config, model, ui, readonly=readonly)
+    s = Session.resume(resume, config, model, ui, moved_to=workspace if args.moved else None) if resume else Session.create(folder, config, model, ui, readonly=readonly, name=name)
     try:
         if pressed.is_set():
             raise KeyboardInterrupt
@@ -239,7 +248,8 @@ def cmd_do(args: argparse.Namespace, *, readonly: bool = False, resume: str | No
                 remember(ui.editor.history)
         s.close()
         if attended:
-            print(f"To go on: bowline resume --session {s.dir.name}" if s.state.human else "", file=sys.stderr)
+            unread = "  (a message from another session is waiting there)" if peers.waiting(s) else ""
+            print(f"To go on: bowline resume --session {s.dir.name}{unread}" if s.state.human or s.state.messages or unread else "", file=sys.stderr)
 
 
 def _unattended(s: Session, text: str) -> int:
@@ -292,23 +302,16 @@ def cmd_resume(args: argparse.Namespace) -> int:
 # -- looking back ----------------------------------------------------------------------------------
 
 
-def listing() -> list[tuple[str, dict[str, Any], float]]:
-    """Every session on disk, newest first. Read from the logs themselves; there is no index that could be stale."""
-    out = []
-    for f in (state_dir() / "sessions").glob("*/log.jsonl"):
-        try:
-            with f.open() as fh:
-                first = json.loads(fh.readline())["event"]
-            out.append((f.parent.name, first["data"], f.stat().st_mtime))
-        except (ValueError, KeyError, OSError):
-            out.append((f.parent.name, {"workspace": "(unreadable log)"}, f.stat().st_mtime))
-    return sorted(out, key=lambda r: -r[2])
-
-
-def pick(sid: str | None, folder: Path) -> str:
-    rows = listing()
+def pick(sid: str | None, folder: Path, *, live: bool = False) -> str:
+    """The session that is meant. `live`: one that somebody is working in, if there is one."""
+    rows = peers.sessions()
+    if live:
+        rows.sort(key=lambda r: not peers.is_open(r[0]))
     if sid:
-        hits = [r[0] for r in rows if r[0] == sid or r[0].endswith(sid)]
+        named = [r[0] for r in rows if r[1].get("name") == sid]
+        named = [n for n in named if live and peers.is_open(n)] or named[:1]  # names are used again; the last one is meant
+        hits = list(dict.fromkeys([*(r[0] for r in rows if sid in (r[0], r[0].rsplit("-", 1)[-1])), *named]))
+        hits = hits or [r[0] for r in rows if r[0].endswith(sid)]
         if len(hits) != 1:
             raise FileNotFoundError(f"there is no session {sid}" if not hits else f"{sid} fits several sessions: {', '.join(hits)}")
         return hits[0]
@@ -334,10 +337,10 @@ def store_of(st: State) -> Store:
 def cmd_sessions(args: argparse.Namespace) -> int:
     here = str(locate(Path(args.folder))[0]) if not args.all else ""
     shown = 0
-    for name, header, when in listing():
+    for name, header, when in peers.sessions():
         if args.all or header.get("workspace") == here:
             st = State.of(Log(state_dir() / "sessions" / name, writer=False).events()) if "id" in header else State()
-            print(f"{name}  {time.strftime('%d %b %H:%M', time.localtime(when))}  {views.headline(st):<16}  {views.begun(st)}" + (f"  [{header.get('workspace')}]" if args.all else ""))
+            print(f"{name}  {time.strftime('%d %b %H:%M', time.localtime(when))}  {views.headline(st):<16}  {header.get('name') and header['name'] + ': ' or ''}{views.begun(st)}" + (f"  [{header.get('workspace')}]" if args.all else ""))
             shown += 1
     if not shown:
         print("no sessions yet")
@@ -459,8 +462,8 @@ def cmd_replay(args: argparse.Namespace) -> int:
 
 
 def cmd_say(args: argparse.Namespace) -> int:
-    deliver(pick(args.session, Path(args.folder)), args.message)
-    print("passed on; the agent gets it before its next step")
+    deliver(sid := pick(args.session, Path(args.folder), live=True), args.message)
+    print(f"passed on to session {sid}; the agent gets it before its next step")
     return 0
 
 
@@ -574,7 +577,7 @@ def _linux_advice(findings: list[Finding]) -> str:
 
 def cmd_clean(args: argparse.Namespace) -> int:
     """Nothing is ever deleted without being asked for: a transcript that vanishes after a month cannot be got back."""
-    rows = [(name, header, when, size_of(state_dir() / "sessions" / name)) for name, header, when in listing()]
+    rows = [(name, header, when, size_of(state_dir() / "sessions" / name)) for name, header, when in peers.sessions()]
     projects = {p.name: size_of(p) for p in (state_dir() / "projects").glob("*")}
     print(f"{len(rows)} sessions, {_mb(sum(r[3] for r in rows))}; versions of files and caches of {len(projects)} projects, {_mb(sum(projects.values()))}; in {state_dir()}")
     for name, header, when, size in sorted(rows, key=lambda r: -r[3])[:10]:
@@ -582,7 +585,8 @@ def cmd_clean(args: argparse.Namespace) -> int:
     if args.older_than is None:
         print("Delete old ones with: bowline clean --older-than DAYS")
         return 0
-    old = [r for r in rows if time.time() - r[2] > args.older_than * 86400]
+    used = {name: max([when, *(f.stat().st_mtime for f in (state_dir() / "sessions" / name / "inbox").glob("*.json"))]) for name, _, when, _ in rows}  # or a message that nobody has read yet
+    old = [r for r in rows if time.time() - used[r[0]] > args.older_than * 86400]
     kept = {project_dir(Path(h["workspace"])).name for n, h, _, _ in rows if "id" in h and n not in {o[0] for o in old}}
     gone = [p for p in projects if p not in kept]
     if not old and not gone:

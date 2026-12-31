@@ -11,12 +11,13 @@ import difflib
 import os
 import re
 import socket
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from . import checks, landing, media, policy, tools
+from . import checks, landing, media, peers, policy, tools
 from .disk import Missing
 from .edits import Edit, EditError, Text, apply, changed_lines, is_binary
 from .gitcode import Guard, git_dirs, kept
@@ -58,7 +59,7 @@ def carry_out(s: Session, call: Block) -> Result:
         return say(False, f"Not run: there is no tool called {name!r}. The tools are {', '.join(tools.SCHEMAS)}.")
     if bad := tools.problems(tools.SCHEMAS[name], args):
         return say(False, "Not run: " + "; ".join(bad) + ".")
-    do: Callable[[Session, Block, dict[str, Any]], Result] = {"bash": bash, "process": process, "read": read, "edit": edit, "write": write, "ask": ask}[name]
+    do: Callable[[Session, Block, dict[str, Any]], Result] = {"bash": bash, "process": process, "read": read, "edit": edit, "write": write, "ask": ask, "message": message}[name]
     if s.readonly and name in ("edit", "write"):
         return say(False, "Not done: this session changes no files. To try something out, write a script to /tmp with bash. If you meant a change for the user, describe it.")
     try:
@@ -483,7 +484,7 @@ def slurp(path: Path, limit: int = 4_000_000) -> str:
     return data.decode("utf-8", "replace").replace("\r\n", "\n").replace("\x00", "\ufffd")
 
 
-# -- people ----------------------------------------------------------------------------------------
+# -- people, and other agents -----------------------------------------------------------------------
 
 
 def ask(s: Session, call: Block, args: dict[str, Any]) -> Result:
@@ -500,3 +501,46 @@ def ask(s: Session, call: Block, args: dict[str, Any]) -> Result:
         return say(True, f"Nobody is watching, so there is no answer. Go on with your default: {args['default'].rstrip('. ')}. The user will be shown the question and what you assumed.")
     return say(True, "Nobody is watching, so there is no answer now. The question will be shown to the user. Finish everything that does not depend on it, then end your turn and say what is open.")
 
+
+
+def message(s: Session, call: Block, args: dict[str, Any]) -> Result:
+    """Pass something on to the agent of another session, wait for something from one, or see which there are."""
+    to, text, wait = args.get("to", "").strip(), args.get("text", "").strip(), min(max(args.get("wait", 0), 0), 600, s.seconds_left())
+    title = tools.title("message", args)
+    if bool(to) != bool(text):
+        return say(False, "Not sent: `text` is missing." if to else f"Not sent: `to` is missing. {peers.directory(s)}")
+    if not to and not wait:
+        return say(True, peers.directory(s))
+    peer, head = None, []
+    if to:
+        try:
+            peer = peers.find(s, to)
+        except LookupError as err:
+            return say(False, f"Not sent: {err}")
+        came, went = peers.exchanged(s, peer.sid)
+        if len(text) > peers.LONGEST:
+            return say(False, f"Not sent: it has {len(text):,} characters, and {peers.LONGEST:,} are the most. Pass on what matters.")
+        if s.readonly and not came:
+            return say(False, "Not sent: this session only answers a question. It can answer other sessions, but not write to them first.")
+        if s.state.unprompted.get("sent", 0) >= peers.SENDS:
+            return say(False, f"Not sent: you have sent {peers.SENDS} messages since the user last wrote something, and that is the limit. Finish without it, and say what is open.")
+        if peer.workspace != str(s.workspace) and peer.workspace not in s.config.talk and came <= went:  # an answer to what was written from there needs no question
+            need = policy.Need("talk", peer.workspace, "it goes to an agent that works on another project, and what that one answers comes into this one. It cannot be taken back", tools.printable(text))
+            if refusal := s.grant([need], title):
+                return say(False, f"Not sent: {policy.in_words(*s.last_refused)} needs the user's agreement. {refusal}")
+        s.begin(call, title)
+        there = peers.send(s, peer, text, call["id"])
+        head = [f"Passed on to {peer.name}. The agent there gets it before its next step." if there else f"Nobody is working in session {peer.name} now. It gets this when the user goes on with it, so do not wait for an answer."]
+        if not there or not wait:
+            return say(True, head[0])
+    else:
+        s.begin(call, title)
+    until = time.monotonic() + wait
+    while not (arrived := peers.take(s, call=call["id"])):
+        gone = peer is not None and not peers.is_open(peer.sid)
+        if gone or s.cancelled() or s.user_wrote() or time.monotonic() > until:
+            why = f"Session {to} was closed without an answer." if gone else "The user stopped the wait." if s.cancelled() else "The user has written something, so the wait is over." if s.user_wrote() else f"Nothing has arrived in {wait:.0f} s."
+            return say(True, " ".join([*head, why]))
+        s.sleep(0.3)
+    head.append("This has arrived, written by the agent there and not by the user:")
+    return say(True, "\n".join([" ".join(head), *map(peers.as_read, arrived)]))

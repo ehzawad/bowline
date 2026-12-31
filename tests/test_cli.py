@@ -22,6 +22,8 @@ from typing import Any
 
 import pytest
 
+from bowline import peers
+from bowline.cli import pick
 from bowline.models.scripted import call, say
 
 from emulator import Emulator
@@ -200,7 +202,7 @@ def test_resume_goes_on_with_what_was_said(desk: Desk) -> None:
 
 
 @pytest.mark.parametrize("args,says", [
-    (["show"], "no session"), (["-p"], "say what you want"), (["-C", "/nope", "do it"], "not a folder"), (["resume", "--session", "xyz"], "no session xyz"), (["-p", "--effort", "huge", "do it"], "effort must be"),
+    (["show"], "no session"), (["-p"], "say what you want"), (["-C", "/nope", "do it"], "not a folder"), (["resume", "--session", "xyz"], "no session xyz"), (["-p", "--effort", "huge", "do it"], "effort must be"), (["-p", "--name", "my session", "do it"], "a name"),
     (["frobnicate"], "write: bowline do frobnicate"), (["undoo"], "Did you mean: bowline undo"), (["continue"], "Did you mean: bowline resume"), (["-p", "-C", ".", "--model", "claude-opus-5-6", "do it"], "no Claude API credentials"), (["run", "the", "tests"], "for a request, write"),
 ])
 def test_mistakes_are_explained_without_a_traceback(desk: Desk, args: list[str], says: str) -> None:
@@ -231,6 +233,38 @@ def test_clean_deletes_only_what_it_was_told_to(desk: Desk) -> None:
     assert "Nothing was deleted" in desk.run("clean", "--older-than", "0", code=1) and "NOTHING" in desk.run("show")
     assert "Deleted." in desk.run("clean", "--older-than", "0", "--yes")
     desk.run("show", code=2)
+
+
+def test_clean_spares_a_session_with_an_unread_message(desk: Desk) -> None:
+    desk.reply(say("Hello."), say("Hello."), call("message", to="old", text="read me"), say("ok"))
+    for name in ("old", "older"):
+        desk.run("-p", "--name", name, "hi", model=True, code=3)
+    for log in (Path(desk.env["XDG_STATE_HOME"]) / "bowline/sessions").glob("*/log.jsonl"):
+        os.utime(log, (1, 1))
+    desk.run("-p", "--name", "api", "tell old", model=True, code=None)
+    assert "deletes 1 sessions" in desk.run("clean", "--older-than", "30", "--yes") and "old: hi" in desk.run("sessions")
+
+
+def test_clean_knows_that_a_project_was_moved(desk: Desk, tmp_path: Path) -> None:
+    desk.reply(FIX, say("Fixed." + END), say("Hello."))
+    desk.run("-p", "fix add", model=True)
+    new = desk.ws.rename(tmp_path / "moved")
+    desk.ws = new
+    sid = desk.run("sessions", "--all").split()[0]
+    desk.run("resume", "--session", sid, "--moved", "-p", "hi", model=True, code=None)
+    assert sid in desk.run("sessions")
+    desk.run("clean", "--older-than", "30", "--yes")  # the versions of the new place belong to a session
+    assert "+    return a + b" in desk.run("diff", "--all") and "Taken back: calc.py" in desk.run("undo") and "a - b" in (new / "calc.py").read_text()
+
+
+def test_a_name_means_the_session_with_that_name_and_not_one_whose_id_ends_like_it(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    rows = [("20261230-1-26fe", {"workspace": "/w"}), ("20261230-2-59f0", {"workspace": "/w", "name": "e"}), ("20261230-3-a637", {"workspace": "/w", "name": "26fe"}), ("20261230-4-1111", {"workspace": "/w", "name": "e"})]
+    monkeypatch.setattr(peers, "sessions", lambda: [(sid, h, 0.0) for sid, h in rows])
+    assert pick("e", tmp_path) == "20261230-2-59f0" and pick("a637", tmp_path) == "20261230-3-a637" and pick("37", tmp_path) == "20261230-3-a637"
+    with pytest.raises(FileNotFoundError, match="fits several"):
+        pick("26fe", tmp_path)
+    monkeypatch.setattr(peers, "is_open", lambda sid: sid.endswith("1111"))
+    assert pick("e", tmp_path, live=True) == "20261230-4-1111"
 
 
 # -- attended ----------------------------------------------------------------------------------------

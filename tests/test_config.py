@@ -17,7 +17,7 @@ def own_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path / "cfg" / "bowline" / "config.toml"
 
 
-@pytest.mark.parametrize("line", ['hosts = ["evil.com"]', "git = true", 'readable = ["/"]', 'env = ["AWS_SECRET_ACCESS_KEY"]', "max_cost = 900.0", 'model = "x"'])
+@pytest.mark.parametrize("line", ['hosts = ["evil.com"]', "git = true", 'readable = ["/"]', 'env = ["AWS_SECRET_ACCESS_KEY"]', "max_cost = 900.0", 'model = "x"', 'talk = ["/"]', "wake = true"])
 def test_a_repository_cannot_widen_its_own_permissions(ws: Path, line: str) -> None:
     (ws / "bowline.toml").write_text(line)
     with pytest.raises(ConfigError, match="project file can only set"):

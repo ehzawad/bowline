@@ -80,6 +80,8 @@ def rows(events: Any) -> list[str]:
 
 def row(e: Event) -> str | None:
     text = report.row(e)
+    if e.kind in ("message.arrived", "message.sent"):
+        text = f"{'< from' if e.kind == 'message.arrived' else '> to'} session {e.data['name']}: {printable(e.data['text'])}"
     if e.kind == "model.replied" and e.data["purpose"] == "work":  # on the screen this is there already
         said = one_line("\n".join(b["text"] for b in e.data["content"] if b["type"] == "text").strip(), 1000)
         text = "\n".join(filter(None, [f"agent: {said}" if said else "", text]))
@@ -130,5 +132,5 @@ def headline(st: State) -> str:
     return "taken back" if taken_back else report.HEAD[word].lower()
 
 
-def begun(st: State) -> str:
-    return one_line(st.human[0][1], 70) if st.human else "(no request)"
+def begun(st: State, limit: int = 70) -> str:
+    return one_line(st.human[0][1] if st.human else f"a message from session {st.messages[0]['name']}: {st.messages[0]['text']}" if st.messages else "(no request)", limit)
